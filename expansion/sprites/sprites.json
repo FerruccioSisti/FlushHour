@@ -1,0 +1,388 @@
+{
+ "characters": {
+  "eric": {
+   "file": "eric.png",
+   "frameWidth": 72,
+   "frameHeight": 56,
+   "feetY": 54,
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "from": 0,
+     "count": 2
+    },
+    "roll": {
+     "from": 2,
+     "count": 4
+    },
+    "charge": {
+     "from": 6,
+     "count": 4
+    },
+    "throw": {
+     "from": 10,
+     "count": 2
+    },
+    "kick": {
+     "from": 12,
+     "count": 1
+    },
+    "hurt": {
+     "from": 13,
+     "count": 1
+    },
+    "cheer": {
+     "from": 14,
+     "count": 2
+    }
+   },
+   "hitbox": {
+    "w": 34,
+    "h": 42,
+    "anchor": "bottom-center at feetY"
+   }
+  },
+  "eric_fine": {
+   "file": "eric_fine.png",
+   "frameWidth": 48,
+   "frameHeight": 48,
+   "feetY": 46,
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "from": 0,
+     "count": 2
+    },
+    "run": {
+     "from": 2,
+     "count": 6
+    },
+    "jump": {
+     "from": 8,
+     "count": 1
+    },
+    "fall": {
+     "from": 9,
+     "count": 1
+    },
+    "hurt": {
+     "from": 10,
+     "count": 1
+    },
+    "cheer": {
+     "from": 11,
+     "count": 2
+    },
+    "attack": {
+     "from": 13,
+     "count": 1
+    }
+   },
+   "hitbox": {
+    "w": 14,
+    "h": 32,
+    "anchor": "bottom-center at feetY"
+   }
+  },
+  "arsh": {
+   "file": "arsh.png",
+   "frameWidth": 72,
+   "frameHeight": 72,
+   "feetY": 70,
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "from": 0,
+     "count": 2
+    },
+    "run": {
+     "from": 2,
+     "count": 6
+    },
+    "jump": {
+     "from": 8,
+     "count": 1
+    },
+    "fall": {
+     "from": 9,
+     "count": 1
+    },
+    "hurt": {
+     "from": 10,
+     "count": 1
+    },
+    "cheer": {
+     "from": 11,
+     "count": 2
+    },
+    "attack": {
+     "from": 13,
+     "count": 1
+    },
+    "grapple": {
+     "from": 14,
+     "count": 2
+    },
+    "elbow_drop": {
+     "from": 16,
+     "count": 1
+    }
+   },
+   "hitbox": {
+    "w": 22,
+    "h": 46,
+    "anchor": "bottom-center at feetY"
+   }
+  },
+  "shoplifter": {
+   "file": "shoplifter.png",
+   "frameWidth": 48,
+   "frameHeight": 48,
+   "feetY": 46,
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "from": 0,
+     "count": 2
+    },
+    "run": {
+     "from": 2,
+     "count": 6
+    },
+    "jump": {
+     "from": 8,
+     "count": 1
+    },
+    "fall": {
+     "from": 9,
+     "count": 1
+    },
+    "hurt": {
+     "from": 10,
+     "count": 1
+    },
+    "cheer": {
+     "from": 11,
+     "count": 2
+    },
+    "attack": {
+     "from": 13,
+     "count": 1
+    }
+   },
+   "hitbox": {
+    "w": 14,
+    "h": 30,
+    "anchor": "bottom-center at feetY"
+   }
+  }
+ },
+ "objects": {
+  "cloud_goblin": {
+   "file": "cloud_goblin.png",
+   "frameWidth": 36,
+   "frameHeight": 30,
+   "frames": 2
+  },
+  "raccoon": {
+   "file": "raccoon.png",
+   "frameWidth": 36,
+   "frameHeight": 27,
+   "frames": 2
+  },
+  "flying_pickle": {
+   "file": "flying_pickle.png",
+   "frameWidth": 26,
+   "frameHeight": 26,
+   "frames": 2
+  },
+  "meatball": {
+   "file": "meatball.png",
+   "frameWidth": 28,
+   "frameHeight": 28,
+   "frames": 4
+  },
+  "fire": {
+   "file": "fire.png",
+   "frameWidth": 20,
+   "frameHeight": 24,
+   "frames": 2
+  },
+  "sub_bottom": {
+   "file": "sub_bottom.png",
+   "frameWidth": 30,
+   "frameHeight": 10,
+   "frames": 1
+  },
+  "sub_meat": {
+   "file": "sub_meat.png",
+   "frameWidth": 30,
+   "frameHeight": 10,
+   "frames": 1
+  },
+  "sub_cheese": {
+   "file": "sub_cheese.png",
+   "frameWidth": 30,
+   "frameHeight": 10,
+   "frames": 1
+  },
+  "sub_lettuce": {
+   "file": "sub_lettuce.png",
+   "frameWidth": 30,
+   "frameHeight": 10,
+   "frames": 1
+  },
+  "sub_top": {
+   "file": "sub_top.png",
+   "frameWidth": 30,
+   "frameHeight": 10,
+   "frames": 1
+  },
+  "crutch": {
+   "file": "crutch.png",
+   "frameWidth": 32,
+   "frameHeight": 10,
+   "frames": 1
+  },
+  "scratched_car": {
+   "file": "scratched_car.png",
+   "frameWidth": 78,
+   "frameHeight": 37,
+   "frames": 1
+  },
+  "motorcycle": {
+   "file": "motorcycle.png",
+   "frameWidth": 60,
+   "frameHeight": 38,
+   "frames": 1
+  },
+  "ring_post": {
+   "file": "ring_post.png",
+   "frameWidth": 13,
+   "frameHeight": 58,
+   "frames": 1
+  },
+  "ring_rope": {
+   "file": "ring_rope.png",
+   "frameWidth": 16,
+   "frameHeight": 58,
+   "frames": 1
+  },
+  "gold_bar": {
+   "file": "gold_bar.png",
+   "frameWidth": 22,
+   "frameHeight": 13,
+   "frames": 1
+  },
+  "money_bag": {
+   "file": "money_bag.png",
+   "frameWidth": 26,
+   "frameHeight": 30,
+   "frames": 1
+  },
+  "flying_bill": {
+   "file": "flying_bill.png",
+   "frameWidth": 16,
+   "frameHeight": 14,
+   "frames": 2
+  },
+  "cash_platform": {
+   "file": "cash_platform.png",
+   "frameWidth": 49,
+   "frameHeight": 18,
+   "frames": 1
+  },
+  "sold_sign": {
+   "file": "sold_sign.png",
+   "frameWidth": 37,
+   "frameHeight": 26,
+   "frames": 1
+  },
+  "black_card": {
+   "file": "black_card.png",
+   "frameWidth": 26,
+   "frameHeight": 17,
+   "frames": 1
+  },
+  "golden_bidet": {
+   "file": "golden_bidet.png",
+   "frameWidth": 96,
+   "frameHeight": 84,
+   "frames": 2
+  },
+  "ground_vault": {
+   "file": "ground_vault.png",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 2
+  },
+  "ground_vape": {
+   "file": "ground_vape.png",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 2
+  },
+  "ground_crash": {
+   "file": "ground_crash.png",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 2
+  },
+  "ground_firehouse": {
+   "file": "ground_firehouse.png",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 2
+  },
+  "ground_arena": {
+   "file": "ground_arena.png",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 2
+  },
+  "ground_chat": {
+   "file": "ground_chat.png",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 2
+  }
+ },
+ "themes": [
+  {
+   "id": "vault",
+   "name": "Zein Tower",
+   "skyTop": "#140d08",
+   "skyBottom": "#3d2a10"
+  },
+  {
+   "id": "vape",
+   "name": "Night Shift",
+   "skyTop": "#0e0a1f",
+   "skyBottom": "#2c1a4a"
+  },
+  {
+   "id": "crash",
+   "name": "Fender Bender",
+   "skyTop": "#8cc4e8",
+   "skyBottom": "#dcecf4"
+  },
+  {
+   "id": "firehouse",
+   "name": "Lunch Rush",
+   "skyTop": "#f0d9b0",
+   "skyBottom": "#fff1d6"
+  },
+  {
+   "id": "arena",
+   "name": "Main Event",
+   "skyTop": "#0c0a14",
+   "skyBottom": "#2a1a33"
+  },
+  {
+   "id": "chat",
+   "name": "The Group Chat",
+   "skyTop": "#191b26",
+   "skyBottom": "#2b2e40"
+  }
+ ]
+}

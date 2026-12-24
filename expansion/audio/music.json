@@ -1,0 +1,17 @@
+{
+ "about": "8-bit versions of the $5 Club song. Decode with Web Audio, set source.loop=true and use loopStart/loopEnd (seconds) for a gapless loop.",
+ "tracks": {
+  "club_theme": {
+   "file": "club_theme.mp3",
+   "bpm": 93.21,
+   "loopStart": 0.5,
+   "loopEnd": 62.2959
+  },
+  "club_theme_boss": {
+   "file": "club_theme_boss.mp3",
+   "bpm": 132,
+   "loopStart": 0.5,
+   "loopEnd": 44.1364
+  }
+ }
+}
