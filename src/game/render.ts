@@ -1,5 +1,5 @@
 import { TILE, VIEW_H, VIEW_W, P } from '../config/tuning';
-import { drawObj, drawTile, drawChar, THEMES, frame as spriteFrame } from '../engine/sprites';
+import { drawObj, drawTile, drawChar, THEMES, frame as spriteFrame, makeCanvas } from '../engine/sprites';
 import { drawText, textWidth } from '../engine/font';
 import { STORY } from '../config/story';
 import { TI, type Ent } from './types';
@@ -35,7 +35,7 @@ export function renderWorld(c: C, w: World, o: RenderOpts) {
   let playerDrawn = false;
   const dp = () => { playerDrawn = true; w.player.draw(w, c, cx, cy); };
   // tips go behind the hero so they never hide what you're doing
-  for (const e of w.ents) if (e instanceof Rooch && e.talk > 0) drawBubble(c, o.label(STORY.tips[e.tip] ?? e.tip), e.cx - cx, e.y - cy - 8, 190);
+  for (const e of w.ents) if (e instanceof Rooch && e.talk > 0 && !w.dialog) drawBubble(c, o.label(STORY.tips[e.tip] ?? e.tip), e.cx - cx, e.y - cy - 8, 190);
   for (const e of w.ents) { if (e.z < 0) continue; if (hiddenItem(w, e)) continue; if (e.z >= 2 && !playerDrawn) dp(); if (w.onScreen(e, 70)) e.draw(w, c, Math.round(e.x) - cx, Math.round(e.y) - cy); }
   if (!playerDrawn) dp();
 
@@ -103,10 +103,13 @@ function moonZones(c: C, w: World, cx: number, cy: number) {
     else { const off = -Math.round(cy * 0.35); for (let x = a + 14; x < b - 4; x += 28) { rect(c, '#0b0d22', x - 3, 30 + off, 6, 220); } for (let x = a + 6; x < b; x += 13) { const h = 40 + ((x - a) * 7 % 11); pxDisc(c, '#0b0d22', x, h - 14 + off, 17); } rect(c, '#0b0d22', a, 0, b - a, Math.max(0, 34 + off)); for (let x = a + 8; x < b; x += 22) rect(c, '#1b2050', x, 34 + off + (x * 3 % 9), 5, 1); }
   });
 }
+/** Copying the canvas onto itself is slow (the browser clones all of it each time), so take one snapshot per frame. */
+let mirror: C | null = null;
 function reflections(c: C, w: World, x0: number, y0: number, cx: number, cy: number) {
+  mirror ??= makeCanvas(VIEW_W, VIEW_H)[1]; mirror.drawImage(c.canvas, 0, 0); const src = mirror.canvas;
   c.save(); c.globalAlpha = 0.3;
   for (let tx = x0; tx <= x0 + 24; tx++) for (let ty = y0 + 1; ty <= y0 + 14; ty++) if (w.tile(tx, ty) === TI.SOLID && !w.solid(tx, ty - 1)) {
-    const X = tx * 16 - cx, Y = ty * 16 - cy; for (let k = 0; k < 11; k++) { const sy = Y - 1 - k * 3; if (sy < 0 || Y + 4 + k >= VIEW_H) break; const j = Math.round(Math.sin(k * 0.9 + w.frame * 0.06)); c.drawImage(c.canvas, Math.max(0, X + j), sy, 16, 1, X, Y + 4 + k, 16, 1); } break;
+    const X = tx * 16 - cx, Y = ty * 16 - cy; for (let k = 0; k < 11; k++) { const sy = Y - 1 - k * 3; if (sy < 0 || Y + 4 + k >= VIEW_H) break; const j = Math.round(Math.sin(k * 0.9 + w.frame * 0.06)); c.drawImage(src, Math.max(0, X + j), sy, 16, 1, X, Y + 4 + k, 16, 1); } break;
   }
   c.restore();
 }
@@ -137,16 +140,17 @@ export function drawHud(c: C, w: World, h: HudState) {
   if (w.boss) { drawText(c, w.boss.name, VIEW_W / 2, 189, { align: 'center', outline: DARK }); rect(c, DARK, 91, 200, 202, 9); rect(c, '#3a3348', 93, 202, 198, 5); rect(c, w.boss.color, 93, 202, Math.max(0, 198 * w.boss.hp / w.boss.max), 5); for (let i = 1; i < w.boss.max && w.boss.max < 12; i++) rect(c, DARK, 92 + Math.round(198 * i / w.boss.max), 202, 1, 5); }
 }
 export function drawDialog(c: C, w: World, label: (s: string) => string) {
-  const d = w.dialog; if (!d) return; const l = d.lines[Math.min(d.i, d.lines.length - 1)]; dialogBox(c, l.who, l.text, d.t, label('{jump}: next   {swap}: skip'));
+  const d = w.dialog; if (!d) return; const l = d.lines[Math.min(d.i, d.lines.length - 1)]; dialogBox(c, l.who, l.text, d.t, label('{jump}: next   {swap}: skip'), w.def.index === 6);
 }
-export function dialogBox(c: C, who: string, text: string, t: number, hint: string) {
-  const y = 28; rect(c, DARK, 18, y, 348, 54); rect(c, '#fbf6ea', 20, y + 2, 344, 50); rect(c, '#d9cfb8', 20, y + 50, 344, 2);
+export function dialogBox(c: C, who: string, text: string, t: number, hint: string, low = false) {
+  const y = low ? 161 : 28; // Adam stands high up, so his box goes below him
+  rect(c, DARK, 18, y, 348, 54); rect(c, '#fbf6ea', 20, y + 2, 344, 50); rect(c, '#d9cfb8', 20, y + 50, 344, 2);
   rect(c, DARK, 24, y + 6, 40, 42); rect(c, '#3b3654', 25, y + 7, 38, 40);
   const nm = STORY.names[who]; if (who !== 'shade' && nm) { c.save(); c.beginPath(); c.rect(25, y + 7, 38, 40); c.clip(); drawChar(c, who, Math.floor(t * 6) % 2 && t * 60 < text.length ? 'cheer' : 'idle', 0, 44, y + (who === 'zein' ? 84 : who === 'moe' ? 48 : who === 'adam' ? 62 : 54)); c.restore(); }
   drawText(c, nm ?? '', 70, y + 6, { color: '#a8203a', shadow: null, bold: true });
   const shown = text.slice(0, Math.floor(t * 60)); // letters appear at 60 per second
   wrapFixed(text, 288).forEach((ln, i) => { const upto = shown.length - ln.start; if (upto > 0) drawText(c, ln.s.slice(0, upto), 70, y + 18 + i * 10, { color: DARK, shadow: null }); });
-  drawText(c, hint, 360, y + 58, { align: 'right', color: '#e8e2f5' });
+  drawText(c, hint, 360, low ? y - 10 : y + 58, { align: 'right', color: '#e8e2f5' });
 }
 function wrapFixed(s: string, maxW: number) { const out: { s: string; start: number }[] = []; let line = '', start = 0, pos = 0; for (const word of s.split(' ')) { const next = line ? line + ' ' + word : word; if (line && textWidth(next) > maxW) { out.push({ s: line, start }); start = pos; line = word; } else line = next; pos += word.length + 1; } out.push({ s: line, start }); return out; }
 export { THEMES };

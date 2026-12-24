@@ -16,7 +16,7 @@ import { InternetScene, MapScene, TitleScene } from './front';
 
 export type Mode = 'run' | 'practice';
 export class PlayScene implements Scene {
-  world!: World; run: Run; t = 0; fade = 0.3; dying = -1; deathsHere = 0; lastCp = -2; replay: boolean; slow = 0; billDropped = false; capps: boolean[]; leaving = false;
+  world!: World; run: Run; t = 0; fade = 0.3; dying = -1; deathsHere = 0; lastCp = -2; replay: boolean; seenSpeech = -1; slow = 0; billDropped = false; capps: boolean[]; leaving = false;
   ghost: number[] | null; rec: number[] = []; recOk: boolean; bills = 0;
   /** Scripted input for automated tests: one bitmask per simulation step. */
   script: number[] | null = null; scriptI = 0; extra: WorldOpts = {};
@@ -32,7 +32,7 @@ export class PlayScene implements Scene {
     const s = this.app.save.settings, r = this.app.save.records;
     this.world = World.make(LEVELS[this.level - 1], {
       sprite: r.playAsViolet && (r.beaten) ? 'violet' : 'hammoudi', hearts: maxHeartsFor(s.extraHearts), hose: this.run.hose, reserve: this.run.reserve, checkpoint: cp, capps: this.capps,
-      billTaken: this.run.bills[this.level - 1], noBills: this.replay, permaGold: r.goldToggle && this.app.save.totalCapps >= 30, gift, time, god: this.app.god, seed: 1 + ((time * 1000) | 0) + this.level * 77, ...this.extra,
+      billTaken: this.run.bills[this.level - 1], noBills: this.replay, seenSpeech: this.seenSpeech >= Math.max(0, cp - 9), permaGold: r.goldToggle && this.app.save.totalCapps >= 30, gift, time, god: this.app.god, seed: 1 + ((time * 1000) | 0) + this.level * 77, ...this.extra,
     });
     if (this.world.opts.permaGold) this.world.player.gold = 10;
     this.world.billDropped = this.billDropped;
@@ -50,12 +50,13 @@ export class PlayScene implements Scene {
     if (!this.script) { this.slow += s.speed / 100; if (this.slow < 1) return; this.slow -= 1; }
     let bits = app.input.bits(); if (w.dialog && app.input.mouse.clicked) { w.prevBits = 0; bits |= 8; }
     while (n-- > 0 && this.app.top === this && this.dying < 0) {
+      if (this.world.dialog) this.seenSpeech = Math.max(0, this.world.checkpoint - 9);
       if (this.script) { if (this.scriptI >= this.script.length) { bits = 0; } else bits = this.script[this.scriptI++]; }
       this.world.step(bits); this.handle();
       if (this.recOk && this.world.time * 10 > this.rec.length / 2 && this.rec.length < 12000) this.rec.push(Math.round(this.world.player.cx), Math.round(this.world.player.feet));
     }
   }
-  private life() { if (this.replay) { this.app.audio.sfx('chime'); return; } if (addLife(this.run)) this.world.popup('1UP', this.world.player.cx, this.world.player.y - 14, '#8fe08a'); this.app.audio.voice('short'); }
+  private life() { if (this.replay) { this.app.audio.sfx('chime'); return; } if (addLife(this.run)) this.world.popup('1UP', this.world.player.cx, this.world.player.y - 14, '#8fe08a'); }
   private handle() {
     const w = this.world, app = this.app; const evs = w.events; w.events = [];
     for (const e of evs) switch (e.t) {

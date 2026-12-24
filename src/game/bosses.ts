@@ -235,7 +235,7 @@ export class Zein extends Boss {
       case 'wait': if (this.k > 3) this.go('idle'); break;
       case 'open': this.vx = 0; if (this.k > 2.7) this.go('idle'); break;
       case 'hit': if (this.k > 0.7) this.go('idle'); else this.vx = (this.ax + 192 > this.cx ? 1 : -1) * 60; break;
-      case 'next': this.vx = 0; if (this.k > 0.8) { this.phase++; this.n = 0; this.init2 = false; w.checkpoint = 10 + this.phase; w.emit({ t: 'checkpoint', i: 10 + this.phase }); w.sfx('checkpoint'); w.say(this.phase === 1 ? STORY.zeinPhase2 : STORY.zeinPhase3); if (w.player.hearts < w.player.maxHearts) w.player.hearts++; this.go('idle'); } break;
+      case 'next': this.vx = 0; if (this.k > 0.8) { this.phase++; this.n = 0; this.init2 = false; w.checkpoint = 10 + this.phase; w.emit({ t: 'checkpoint', i: 10 + this.phase }); w.sfx('checkpoint'); w.opts.seenSpeech = false; w.say(this.phase === 1 ? STORY.zeinPhase2 : STORY.zeinPhase3); if (w.player.hearts < w.player.maxHearts) w.player.hearts++; this.go('idle'); } break;
     }
   }
   private start(w: World, a: string) {

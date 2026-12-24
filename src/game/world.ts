@@ -11,7 +11,7 @@ import { wake } from './clone';
 
 export interface WorldOpts {
   sprite?: string; hearts?: number; hose?: HoseId | null; reserve?: HoseId | null; checkpoint?: number; capps?: boolean[]; billTaken?: boolean;
-  headless?: boolean; skipDialog?: boolean; god?: boolean; infiniteJumps?: boolean; permaGold?: boolean; noBills?: boolean; gift?: boolean; time?: number; seed?: number;
+  headless?: boolean; skipDialog?: boolean; /** The boss already gave the speech this visit. */ seenSpeech?: boolean; god?: boolean; infiniteJumps?: boolean; permaGold?: boolean; noBills?: boolean; gift?: boolean; time?: number; seed?: number;
 }
 export interface Prize { kind: PrizeKind; n: number; state: 'full' | 'out' | 'used'; t: number; bump: number }
 export interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; c: string; s: number; g: number }
@@ -115,7 +115,7 @@ export class World {
   sfxAt(id: SfxId, x: number, vol?: number) { if (x > this.cam.x - 32 && x < this.cam.x + VIEW_W + 32) this.sfx(id, vol); }
   shake(a: number, t: number) { this.shakeA = Math.max(this.shakeA, a); this.shakeT = Math.max(this.shakeT, t); }
   pause(f: number) { this.hitPause = Math.max(this.hitPause, f); }
-  say(lines: Line[]) { if (this.opts.skipDialog || !lines.length) return; this.dialog = { lines, i: 0, t: 0 }; }
+  say(lines: Line[]) { if (this.opts.skipDialog || this.opts.seenSpeech || !lines.length) return; this.dialog = { lines, i: 0, t: 0 }; }
 
   // ---- tiles ----
   tile(tx: number, ty: number) { return tx < 0 || tx >= this.W ? TI.INVIS : ty < 0 || ty >= this.H ? 0 : this.tiles[ty * this.W + tx]; }
@@ -269,7 +269,8 @@ export class World {
   step(bits: number) {
     let pressed = bits & ~this.prevBits; this.prevBits = bits;
     if (this.dialog) {
-      const d = this.dialog; d.t += DT;
+      const d = this.dialog; d.t += DT; this.moveCamera(); // let the camera settle on whoever is talking
+
       if (pressed & BIT.swap) this.dialog = null;
       else if (pressed & (BIT.jump | BIT.attack)) { if (d.t * 60 < d.lines[d.i].text.length) d.t = 99; else if (++d.i >= d.lines.length) this.dialog = null; else { d.t = 0; this.sfx('move'); } }
       return;
