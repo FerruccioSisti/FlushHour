@@ -1,6 +1,6 @@
 # Flush Hour: Saving Violet
 
-A Christmas platformer for the $5 Club. 10 levels, 3 bosses, one last stand at Jackson Park.
+A Christmas platformer for the $5 Club. 15 levels, 5 bosses, a closing shift, a group chat gauntlet and one last stand at Jackson Park.
 
 ## Play it
 
@@ -17,7 +17,7 @@ Double-click `release/FlushHour.html`. That one file is the whole game: it works
 | Swap hose | K or C |
 | Pause | Esc or P |
 
-Every key can be changed in Settings, from the title or the pause menu. Settings also has assists (infinite lives, extra hearts, slower speed, infinite jumps). Progress is saved in the browser at every checkpoint. Lose all 5 lives and the run starts over; settings are kept.
+Every key can be changed in Settings, from the title or the pause menu. Settings also has assists (infinite lives, extra hearts, slower speed, infinite jumps, hold instead of tap to break a grapple). Progress is saved in the browser at every checkpoint. Lose all 5 lives and the run starts over; settings are kept.
 
 ## Work on it
 
@@ -29,14 +29,15 @@ Needs Node 22.
     npm test               rules, physics and level checks
     npm run test:browser   plays the release file in Microsoft Edge (run the build first)
 
-Add `?debug=1` to the address for debug tools: digits jump to a level, N next checkpoint, G god mode, H hitboxes.
-Feel numbers are in `src/config/tuning.ts`, all names and dialogue in `src/config/story.ts`, levels in `src/levels/`.
+Add `?debug=1` to the address for debug tools: digits jump to levels 1 to 10, Shift + digit to 11 and up, N next checkpoint, G god mode, H hitboxes.
+Feel numbers are in `src/config/tuning.ts`, all names and dialogue in `src/config/story.ts`, levels in `src/levels/`, their order in `src/levels/order.ts`.
 
 ## What was tested
 
-- A bot using the real game physics finishes all 10 levels without being hit, with every checkpoint and all 30 iced capps, and beats every boss.
-- In Edge, from the release file: a full run from level 1 to the credits, every boss, losing all 5 lives, rebinding jump mid-level and after a reload, pausing in levels, cutscenes and boss speeches, saving, and sound loading. Any console error or network request fails the tests.
-- In Firefox: it starts, and levels 1, 4, 7 and 9 draw at full speed.
+- A bot using the real game physics finishes all 15 levels with every checkpoint and all 45 iced capps, and beats every boss with 3 hearts and stomps alone. It has perfect timing, so this proves the game can be finished, not that it is easy.
+- Grapples break at 4 taps a second and with the hold option. Lunch Rush orders cannot get stuck. Zein never buys the floor away from under you.
+- In Edge, from the release file: a full run from level 1 to the credits, every boss, losing all 5 lives, rebinding jump mid-level and after a reload, pausing in levels, cutscenes and boss speeches, saving, sound loading, and both versions of the club song looping without a gap or click. Any console error or network request fails the tests.
+- In Firefox: it starts, and the five new levels and Zein Tower draw at full speed.
 
 ## Not tested
 
@@ -52,6 +53,10 @@ Feel numbers are in `src/config/tuning.ts`, all names and dialogue in `src/confi
 - Water can slowly damage bosses, as well as stomps.
 - Iced capps count as soon as you grab them. Practice and replays never cost or give lives.
 - The best-time ghost only shows while the timer is on.
+- A run saved by the first version stays in the same level. The new levels before it can be played in any order.
+- Old best times and iced capps from the first version's last level do not carry over, because Zein Tower replaced it.
+- The Group Chat has five checkpoints, one after each rematch.
+- Arsh can only be stomped while he is down, and you land on his legs. Otherwise he blocks.
 - Boss speeches play once per visit, so retries are quick. Esc always pauses, even if rebound.
 
 Ideas for later are in `BACKLOG.md`.

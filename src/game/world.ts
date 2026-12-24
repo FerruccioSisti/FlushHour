@@ -252,7 +252,7 @@ export class World {
   // ---- camera ----
   private camTarget(): [number, number] {
     const p = this.player; const maxX = this.W * TILE - VIEW_W, maxY = this.H * TILE - VIEW_H;
-    const x = this.camLock ?? p.cx + this.cam.look - VIEW_W / 2;
+    const who = this.cut?.lines.find(l => l.at)?.at; const x = this.camLock ?? (who ? (p.cx + who.cx) / 2 : p.cx + this.cam.look) - VIEW_W / 2; // both speakers in view
     let y = this.cam.y; const sy = p.cy - y;
     if (this.camLock !== null) y = this.lockY ?? maxY; else if (sy < 84) y = p.cy - 84; else if (sy > 138) y = p.cy - 138;
     return [Math.max(0, Math.min(maxX, x)), Math.max(0, Math.min(maxY, y))];

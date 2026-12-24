@@ -159,7 +159,7 @@ export function dialogBox(c: C, who: string, text: string, t: number, hint: stri
   const y = low ? 161 : 28; // Adam stands high up, so his box goes below him
   rect(c, DARK, 18, y, 348, 54); rect(c, '#fbf6ea', 20, y + 2, 344, 50); rect(c, '#d9cfb8', 20, y + 50, 344, 2);
   rect(c, DARK, 24, y + 6, 40, 42); rect(c, '#3b3654', 25, y + 7, 38, 40);
-  const nm = STORY.names[who]; if (who !== 'shade' && nm) { c.save(); c.beginPath(); c.rect(25, y + 7, 38, 40); c.clip(); drawChar(c, who, Math.floor(t * 6) % 2 && t * 60 < text.length ? 'cheer' : 'idle', 0, 44, y + (who === 'zein' ? 84 : who === 'moe' ? 48 : who === 'adam' ? 62 : who === 'arsh' ? 74 : who === 'eric' ? 62 : 54)); c.restore(); }
+  const nm = STORY.names[who]; if (who !== 'shade' && nm) { c.save(); c.beginPath(); c.rect(25, y + 7, 38, 40); c.clip(); drawChar(c, who, Math.floor(t * 6) % 2 && t * 60 < text.length ? 'cheer' : 'idle', 0, 44, y + (who === 'zein' ? 84 : who === 'moe' ? 48 : who === 'adam' ? 62 : who === 'arsh' ? 65 : who === 'eric' ? 62 : 54)); c.restore(); }
   drawText(c, nm ?? '', 70, y + 6, { color: '#a8203a', shadow: null, bold: true });
   const shown = text.slice(0, Math.floor(t * 60)); // letters appear at 60 per second
   wrapFixed(text, 288).forEach((ln, i) => { const upto = shown.length - ln.start; if (upto > 0) drawText(c, ln.s.slice(0, upto), 70, y + 18 + i * 10, { color: DARK, shadow: null }); });

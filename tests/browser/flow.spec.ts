@@ -67,6 +67,6 @@ test('both club songs loop twice with no gap or click at the loop point', async 
   });
   console.log(JSON.stringify(r)); expect(r.live).toEqual({ loop: true, s: 0.5, e: 62.2959 }); for (const q of r.out) { expect(q.dur).toBeGreaterThanOrEqual(q.id === 'club' ? 62.2959 : 44.1364); expect(q.seam).toBeLessThanOrEqual(q.usual); expect(q.quietMs).toBeLessThan(12); expect(q.after).toBeGreaterThan(0.005); }
 });
-test('Marko scene, grapple meter and order ticket draw', async ({ game }) => {
-  await game.evaluate(() => { const f = (window as any).__fh; f.app.go(new f.PlayScene(f.app, 'stretch', 'practice', 1)); f.app.input.script = 2; for (let i = 0; i < 600 && !f.app.top.world.cut; i++) f.app.step(); f.app.input.script = null; for (let i = 0; i < 40; i++) f.app.step(); }); await snap(game, 'mom-1'); expect(await game.evaluate(() => (window as any).__fh.app.top.world.cut.lines[0].text)).toBe('Does your mom know?'); await step(game, 70); await snap(game, 'mom-2');
+test('Marko asks his question with both of them on screen', async ({ game }) => {
+  await game.evaluate(() => { const f = (window as any).__fh; f.app.go(new f.PlayScene(f.app, 'stretch', 'practice', 1)); f.app.input.script = 2; for (let i = 0; i < 600 && !f.app.top.world.cut; i++) f.app.step(); f.app.input.script = null; for (let i = 0; i < 40; i++) f.app.step(); }); await snap(game, 'mom-1'); expect(await game.evaluate(() => (window as any).__fh.app.top.world.cut.lines[0].text)).toBe('Does your mom know?'); expect(await game.evaluate(() => { const w = (window as any).__fh.app.top.world, m = w.cut.lines[0].at; return m.x > w.cam.x && m.x + m.w < w.cam.x + 384 && w.player.x > w.cam.x; })).toBe(true); await step(game, 70); await snap(game, 'mom-2');
 });
