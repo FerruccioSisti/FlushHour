@@ -2,9 +2,9 @@ import { TILE, VIEW_H, VIEW_W, P } from '../config/tuning';
 import { drawObj, drawTile, drawChar, THEMES, frame as spriteFrame } from '../engine/sprites';
 import { drawText, textWidth } from '../engine/font';
 import { STORY } from '../config/story';
-import { TI } from './types';
+import { TI, type Ent } from './types';
 import type { World } from './world';
-import { Bubble, Lamp, Rooch, drawBubble, pxDisc, rect } from './ents';
+import { Bill, Bubble, Capp, Lamp, Rooch, drawBubble, pxDisc, rect } from './ents';
 import { drawBackdrop } from './background';
 
 type C = CanvasRenderingContext2D;
@@ -34,7 +34,9 @@ export function renderWorld(c: C, w: World, o: RenderOpts) {
   if (o.ghost) drawChar(c, o.sprite ?? 'hammoudi', 'run', w.time, o.ghost.x - cx, o.ghost.y - cy, { flip: o.ghost.face < 0, variant: 'ghost', alpha: 0.35 });
   let playerDrawn = false;
   const dp = () => { playerDrawn = true; w.player.draw(w, c, cx, cy); };
-  for (const e of w.ents) { if (e.z < 0) continue; if (e.z >= 2 && !playerDrawn) dp(); if (w.onScreen(e, 70)) e.draw(w, c, Math.round(e.x) - cx, Math.round(e.y) - cy); }
+  // tips go behind the hero so they never hide what you're doing
+  for (const e of w.ents) if (e instanceof Rooch && e.talk > 0) drawBubble(c, o.label(STORY.tips[e.tip] ?? e.tip), e.cx - cx, e.y - cy - 8, 190);
+  for (const e of w.ents) { if (e.z < 0) continue; if (hiddenItem(w, e)) continue; if (e.z >= 2 && !playerDrawn) dp(); if (w.onScreen(e, 70)) e.draw(w, c, Math.round(e.x) - cx, Math.round(e.y) - cy); }
   if (!playerDrawn) dp();
 
   // fake walls: drawn over the player until found
@@ -47,7 +49,6 @@ export function renderWorld(c: C, w: World, o: RenderOpts) {
   weather(c, w, cx);
   for (const p of w.popups) drawText(c, p.text, Math.max(textWidth(p.text) / 2 + 4, Math.min(VIEW_W - 4 - textWidth(p.text) / 2, p.x - cx)), Math.max(28, p.y - cy), { align: 'center', color: p.color, outline: DARK });
   for (const e of w.ents) {
-    if (e instanceof Rooch && e.talk > 0) drawBubble(c, o.label(STORY.tips[e.tip] ?? e.tip), e.cx - cx, e.y - cy - 8, 190);
     if (e instanceof Bubble) drawBubble(c, o.label(e.tip), e.cx - cx, e.y - cy - 8, 170);
   }
   if (w.flash > 0 && !o.reducedFlash) { c.globalAlpha = 0.35; rect(c, '#ffffff', 0, 0, VIEW_W, VIEW_H); c.globalAlpha = 1; }
@@ -55,6 +56,8 @@ export function renderWorld(c: C, w: World, o: RenderOpts) {
   w.cam = oldCam;
 }
 
+/** Items inside a fake wall stay invisible until the wall is found. */
+function hiddenItem(w: World, e: Ent) { if (!(e instanceof Bill || e instanceof Capp)) return false; const i = Math.floor(e.cy / TILE) * w.W + Math.floor(e.cx / TILE); return w.tiles[i] === TI.FAKE && !w.revealed.includes(i); }
 function groundTile(c: C, w: World, tx: number, ty: number, X: number, Y: number, g: string) {
   const up = w.tile(tx, ty - 1); const top = up !== TI.SOLID && up !== TI.FAKE && up !== TI.SLICK && up !== TI.INVIS && ty > 0;
   drawTile(c, g, top ? 0 : 1, X, Y);
@@ -121,7 +124,7 @@ export function drawHud(c: C, w: World, h: HudState) {
   const p = w.player; const n = Math.max(p.maxHearts, p.hearts); let x = 6;
   for (let i = 0; i < n; i++) { drawHeart(c, x, 7, i < p.hearts, i >= p.maxHearts); x += n > 4 ? 8 : 10; }
   x += 2; drawObj(c, 'extra_life', 0, x + 11, 18); drawText(c, h.infinite ? 'xINF' : 'x' + h.lives, x + 24, 7, { outline: DARK }); x += h.infinite ? 48 : 40;
-  drawObj(c, 'tp_roll', 0, x + 8, 18); drawText(c, 'x' + h.rolls, x + 18, 7, { outline: DARK }); x += 36;
+  drawObj(c, 'tp_roll', 0, x + 8, 18); drawText(c, 'x' + h.rolls, x + 18, 7, { outline: DARK }); x += 40;
   if (p.hose) drawObj(c, 'hose_' + p.hose, 0, x + 11, 25); else { c.globalAlpha = 0.35; rect(c, DARK, x + 3, 5, 14, 14); c.globalAlpha = 1; }
   if (p.reserve) { const f = spriteFrame('hose_' + p.reserve, 0); c.drawImage(f, 0, 0, 22, 22, x + 22, 8, 11, 11); }
   x += 36; for (let i = 0; i < 3; i++) { drawObj(c, 'iced_capp', 0, x + 7 + i * 15, 23, { variant: w.capps[i] ? 'n' : 'grey', alpha: w.capps[i] ? 1 : 0.65 }); }

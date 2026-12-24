@@ -143,7 +143,7 @@ export class Input {
   }
   menu(k: MenuKey) { return this.menuQ.includes(k); }
   /** A dedicated pause press (Escape always counts, whatever is bound). */
-  pausePressed() { return this.menuQ.includes('pause') || this.menuQ.includes('back') && this.tapped.has('Escape'); }
+  pausePressed() { return this.bindings.pause.some(k => this.tapped.has(k)) || this.menuQ.includes('pause') || this.menuQ.includes('back') && this.tapped.has('Escape'); }
   label(a: Action): string {
     if (this.usingPad) return ({ left: 'Stick', right: 'Stick', down: 'Stick down', jump: 'A', run: 'RT', attack: 'X', swap: 'Y', pause: 'Start' } as const)[a];
     const [x, y] = this.bindings[a]; return keyName(x || y);

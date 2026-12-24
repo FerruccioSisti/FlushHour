@@ -43,7 +43,7 @@ export const STORY = {
     lag: 'These platforms lag. The outline shows where they will be next.',
     lasers: 'Lasers blink before they fire. Wait for the gap.',
     gold: 'GOLDEN HOSE. Ten seconds, nothing can touch you. RUN, and grab the next one before it runs out!',
-    lamps: 'Shades hate lamp light. Catch your breath there. The golden ones come back too.',
+    lamps: 'Shades hate lamp light, so rest there. The big ones only go down to gold. Missed a hose? It comes back.',
     stand: 'They will all come at once in there. Grab gold, stay moving, get Youssef out.',
     hq: 'This is it, Zein is upstairs. He says his ping is fine. It is not fine.',
     swap: 'You can carry two hoses. {swap} switches between them.',

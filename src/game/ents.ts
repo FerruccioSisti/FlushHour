@@ -329,7 +329,7 @@ export class Moe extends Ent {
   constructor(x: number, y: number) { super(); this.place(x, y); this.face = -1; }
   update(w: World) {
     if (this.st === 'flat') { physics(w, this); this.k += DT; if (this.k > 0.7) { this.st = 'dizzy'; this.k = 0; this.vy = -140; this.face = w.player.cx < this.cx ? 1 : -1; } return; }
-    if (this.st === 'dizzy') { this.k += DT; this.vx = this.face * 46; physics(w, this); if (!w.onScreen(this, 20)) this.dead = true; return; }
+    if (this.st === 'dizzy') { this.k += DT; this.vx = this.face * 46; physics(w, this); if (this.k > 7 || !w.onScreen(this, 20)) this.dead = true; return; }
     this.vx = this.face * 28; const r = physics(w, this); if (r.wall || (r.ground && ledgeAhead(w, this, this.face))) this.face *= -1;
   }
   stomp(w: World) { this.beat(w); return 'hit' as const; }

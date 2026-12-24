@@ -190,7 +190,7 @@ class YoussefCharge extends Ent {
     if (this.st === 'run') { this.face = this.target.cx > this.cx ? 1 : -1; this.x += this.face * 260 * DT; if (Math.abs(this.target.cx - this.cx) < 28) { this.st = 'punch'; this.k = 0; w.sfx('bosshit'); w.shake(4, 0.3); w.pause(5); w.burst(this.cx + this.face * 18, this.y + 10, ['#ffd84a', '#fff'], 18, 180); this.target.stun('OW! Who let broccoli in here?!'); } }
     else if (this.st === 'punch') { if (this.k > 0.8) { this.st = 'exit'; this.face *= -1; } } else { this.x += this.face * 170 * DT; if (this.k > 4) this.dead = true; }
   }
-  draw(_w: World, c: C, x: number, y: number) { drawChar(c, 'youssef', this.st === 'punch' ? 'attack' : 'run', this.t, x + 7, y + 32, { flip: this.face < 0 }, 14); if (this.st !== 'exit') drawBubble(c, STORY.youssefPunch, x + 7, y - 14, 120); }
+  draw(_w: World, c: C, x: number, y: number) { drawChar(c, 'youssef', this.st === 'punch' ? 'attack' : 'run', this.t, x + 7, y + 32, { flip: this.face < 0 }, 14); if (this.st === 'run') drawBubble(c, STORY.youssefPunch, x + 7, y - 14, 120); }
 }
 class RoochSwing extends Ent {
   z = 6; always = true; dropped = false; constructor(public ax: number, public floor: number) { super(); this.w = 18; this.h = 34; this.y = floor - 140; this.x = ax - 60; }
@@ -245,7 +245,7 @@ export class Zein extends Boss {
     else if (a === 'mic') { this.left = this.phase === 2 ? 1 : 2; this.go('micwarn'); this.warn(w, 'w_mic'); }
     else if (a === 'slam') { this.go('slamwarn'); this.warn(w, 'w_slam'); }
     else if (a === 'violet') { this.go('wait'); const c = this.cage(w); c?.say(STORY.violetDrop, 2.4); if (c) w.add(new CappBomb(c.x + 10, c.y + 20, this)); this.bubble('Everyone go on mute!', 0.7); }
-    else if (a === 'youssef') { this.go('wait'); w.add(new YoussefCharge(this.cx > this.ax + 192 ? this.ax - 20 : this.ax + VIEW_W + 20, this.feet, this)); w.sfx('switch'); }
+    else if (a === 'youssef') { this.go('wait'); this.talkT = 0; const c = this.cage(w); if (c) { c.talk = 0; c.next = 6; } w.add(new YoussefCharge(this.cx > this.ax + 192 ? this.ax - 20 : this.ax + VIEW_W + 20, this.feet, this)); w.sfx('switch'); }
   }
   protected onHit(w: World) {
     this.bubble(STORY.zeinHits[(9 - this.hp) % STORY.zeinHits.length], 1.4);
@@ -288,7 +288,7 @@ export class Fountain extends Ent {
 /** Survive the wave. Golden hoses keep refilling on both sides. */
 export class LastStand extends Ent {
   always = true; left = 32; next = 1.2; brute = 4; side = 1; ended = 0; static TIME = 32;
-  constructor(public ax: number, public floor: number) { super(); this.w = 1; this.h = 1; this.z = -2; }
+  constructor(public ax: number, public floor: number) { super(); this.w = 14; this.h = 32; this.place(ax + 322, floor); this.z = -2; }
   update(w: World) {
     if (this.ended) { this.ended += DT; if (this.ended > 1.4) { this.dead = true; w.boss = null; w.camLock = null; w.bounds = { l: this.ax, r: w.W * TILE }; w.emit({ t: 'reunion' }); } return; }
     this.left -= DT; w.boss = { name: 'LAST STAND: HOLD THE GATE', hp: this.left, max: LastStand.TIME, color: '#a98cf0' };

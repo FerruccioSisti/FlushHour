@@ -238,7 +238,7 @@ export class World {
     const p = this.player; const maxX = this.W * TILE - VIEW_W, maxY = this.H * TILE - VIEW_H;
     const x = this.camLock ?? p.cx + this.cam.look - VIEW_W / 2;
     let y = this.cam.y; const sy = p.cy - y;
-    if (sy < 84) y = p.cy - 84; else if (sy > 138) y = p.cy - 138;
+    if (this.camLock !== null) y = maxY; else if (sy < 84) y = p.cy - 84; else if (sy > 138) y = p.cy - 138;
     return [Math.max(0, Math.min(maxX, x)), Math.max(0, Math.min(maxY, y))];
   }
   snapCamera() { this.cam.look = this.player.face * 36; this.cam.y = this.player.cy - 130; const [x, y] = this.camTarget(); this.cam.x = x; this.cam.y = y; }

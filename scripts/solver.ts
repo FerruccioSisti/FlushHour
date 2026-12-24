@@ -4,7 +4,7 @@ import { deepClone } from '../src/game/clone';
 import { LEVELS } from '../src/levels';
 import { BIT } from '../src/engine/input';
 import { Pipe, Capp, Checkpoint, Goal, Marko, LagPlat, Bill, Switch } from '../src/game/ents';
-import { Paw } from '../src/game/bosses';
+import { Arena, Paw } from '../src/game/bosses';
 import { TI, type Ent } from '../src/game/types';
 
 const { left: Lf, right: R, down: D, jump: J, run: N, attack: A } = BIT;
@@ -19,6 +19,7 @@ export function targets(w: World): Target[] {
     if (e instanceof Goal) t.push({ name: 'goal', x: e.cx, y: e.feet - 8, done: q => q.completeT >= 0 });
   }
   for (const e of w.ents) if (e instanceof Bill) t.push({ name: 'bill', x: e.cx, y: e.cy, done: q => !q.ents.some(b => b instanceof Bill && b.hidden) });
+  for (const e of w.ents) if (e instanceof Arena) t.push({ name: 'arena', x: e.x + 60, y: Math.min(w.H * 16 - 60, w.floorBelow(e.x + 60, 8) - 8), done: q => !!q.boss });
   let sw = 0; for (const e of w.ents) if (e instanceof Switch) { const n = sw++; t.push({ name: 'switch' + n, x: e.cx - 48, y: e.cy, done: q => (q.ents.filter(b => b instanceof Switch) as Switch[])[n].on }); }
   // a section that needs a hose hands it out, so the route has to pick it up there
   for (const k in w.prizes) { const pr = w.prizes[k]; if (pr.kind === 'jet' || pr.kind === 'blast' || pr.kind === 'hover') { const x = (+k % w.W) * 16 + 8, y = Math.floor(+k / w.W) * 16 + 40; t.push({ name: `${pr.kind}@${+k % w.W}`, x, y, done: q => q.player.hose === pr.kind && q.player.cx > x - 80 }); } }
