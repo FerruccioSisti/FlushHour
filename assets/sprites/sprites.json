@@ -1,0 +1,796 @@
+{
+ "characters": {
+  "hammoudi": {
+   "file": "hammoudi.png",
+   "frameWidth": 48,
+   "frameHeight": 48,
+   "feetY": 46,
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "from": 0,
+     "count": 2
+    },
+    "run": {
+     "from": 2,
+     "count": 6
+    },
+    "jump": {
+     "from": 8,
+     "count": 1
+    },
+    "fall": {
+     "from": 9,
+     "count": 1
+    },
+    "hurt": {
+     "from": 10,
+     "count": 1
+    },
+    "cheer": {
+     "from": 11,
+     "count": 2
+    },
+    "attack": {
+     "from": 13,
+     "count": 1
+    }
+   },
+   "hitbox": {
+    "w": 14,
+    "h": 30,
+    "anchor": "bottom-center at feetY"
+   }
+  },
+  "violet": {
+   "file": "violet.png",
+   "frameWidth": 48,
+   "frameHeight": 48,
+   "feetY": 46,
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "from": 0,
+     "count": 2
+    },
+    "run": {
+     "from": 2,
+     "count": 6
+    },
+    "jump": {
+     "from": 8,
+     "count": 1
+    },
+    "fall": {
+     "from": 9,
+     "count": 1
+    },
+    "hurt": {
+     "from": 10,
+     "count": 1
+    },
+    "cheer": {
+     "from": 11,
+     "count": 2
+    },
+    "attack": {
+     "from": 13,
+     "count": 1
+    },
+    "help": {
+     "from": 14,
+     "count": 2
+    }
+   },
+   "hitbox": {
+    "w": 12,
+    "h": 30,
+    "anchor": "bottom-center at feetY"
+   }
+  },
+  "moe": {
+   "file": "moe.png",
+   "frameWidth": 40,
+   "frameHeight": 40,
+   "feetY": 38,
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "from": 0,
+     "count": 2
+    },
+    "run": {
+     "from": 2,
+     "count": 6
+    },
+    "jump": {
+     "from": 8,
+     "count": 1
+    },
+    "fall": {
+     "from": 9,
+     "count": 1
+    },
+    "hurt": {
+     "from": 10,
+     "count": 1
+    },
+    "cheer": {
+     "from": 11,
+     "count": 2
+    },
+    "attack": {
+     "from": 13,
+     "count": 1
+    },
+    "squash": {
+     "from": 14,
+     "count": 1
+    }
+   },
+   "hitbox": {
+    "w": 18,
+    "h": 26,
+    "anchor": "bottom-center at feetY"
+   }
+  },
+  "marko": {
+   "file": "marko.png",
+   "frameWidth": 64,
+   "frameHeight": 56,
+   "feetY": 54,
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "from": 0,
+     "count": 2
+    },
+    "run": {
+     "from": 2,
+     "count": 6
+    },
+    "jump": {
+     "from": 8,
+     "count": 1
+    },
+    "fall": {
+     "from": 9,
+     "count": 1
+    },
+    "hurt": {
+     "from": 10,
+     "count": 1
+    },
+    "cheer": {
+     "from": 11,
+     "count": 2
+    },
+    "attack": {
+     "from": 13,
+     "count": 1
+    },
+    "windup": {
+     "from": 14,
+     "count": 4
+    },
+    "stretch": {
+     "from": 18,
+     "count": 1
+    },
+    "splits": {
+     "from": 19,
+     "count": 2
+    }
+   },
+   "hitbox": {
+    "w": 14,
+    "h": 34,
+    "anchor": "bottom-center at feetY"
+   },
+   "hitboxByAnim": {
+    "windup": {
+     "w": 18,
+     "h": 28
+    },
+    "splits": {
+     "w": 26,
+     "h": 22
+    }
+   },
+   "stretchArmAnchor": {
+    "x": 48,
+    "y": 33,
+    "note": "pixel in the stretch frame where marko_arm segments start (vertical center of the arm)"
+   }
+  },
+  "youssef": {
+   "file": "youssef.png",
+   "frameWidth": 56,
+   "frameHeight": 56,
+   "feetY": 54,
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "from": 0,
+     "count": 2
+    },
+    "run": {
+     "from": 2,
+     "count": 6
+    },
+    "jump": {
+     "from": 8,
+     "count": 1
+    },
+    "fall": {
+     "from": 9,
+     "count": 1
+    },
+    "hurt": {
+     "from": 10,
+     "count": 1
+    },
+    "cheer": {
+     "from": 11,
+     "count": 2
+    },
+    "attack": {
+     "from": 13,
+     "count": 1
+    }
+   },
+   "hitbox": {
+    "w": 14,
+    "h": 32,
+    "anchor": "bottom-center at feetY"
+   }
+  },
+  "julian": {
+   "file": "julian.png",
+   "frameWidth": 56,
+   "frameHeight": 56,
+   "feetY": 54,
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "from": 0,
+     "count": 2
+    },
+    "run": {
+     "from": 2,
+     "count": 6
+    },
+    "jump": {
+     "from": 8,
+     "count": 1
+    },
+    "fall": {
+     "from": 9,
+     "count": 1
+    },
+    "hurt": {
+     "from": 10,
+     "count": 1
+    },
+    "cheer": {
+     "from": 11,
+     "count": 2
+    },
+    "attack": {
+     "from": 13,
+     "count": 1
+    }
+   },
+   "hitbox": {
+    "w": 14,
+    "h": 34,
+    "anchor": "bottom-center at feetY"
+   }
+  },
+  "adam": {
+   "file": "adam.png",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "feetY": 62,
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "from": 0,
+     "count": 2
+    },
+    "run": {
+     "from": 2,
+     "count": 6
+    },
+    "jump": {
+     "from": 8,
+     "count": 1
+    },
+    "fall": {
+     "from": 9,
+     "count": 1
+    },
+    "hurt": {
+     "from": 10,
+     "count": 1
+    },
+    "cheer": {
+     "from": 11,
+     "count": 2
+    },
+    "attack": {
+     "from": 13,
+     "count": 1
+    }
+   },
+   "hitbox": {
+    "w": 20,
+    "h": 40,
+    "anchor": "bottom-center at feetY"
+   }
+  },
+  "zein": {
+   "file": "zein.png",
+   "frameWidth": 80,
+   "frameHeight": 80,
+   "feetY": 78,
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "from": 0,
+     "count": 2
+    },
+    "run": {
+     "from": 2,
+     "count": 6
+    },
+    "jump": {
+     "from": 8,
+     "count": 1
+    },
+    "fall": {
+     "from": 9,
+     "count": 1
+    },
+    "hurt": {
+     "from": 10,
+     "count": 1
+    },
+    "cheer": {
+     "from": 11,
+     "count": 2
+    },
+    "attack": {
+     "from": 13,
+     "count": 1
+    }
+   },
+   "hitbox": {
+    "w": 28,
+    "h": 54,
+    "anchor": "bottom-center at feetY"
+   }
+  },
+  "rooch": {
+   "file": "rooch.png",
+   "frameWidth": 56,
+   "frameHeight": 56,
+   "feetY": 54,
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "from": 0,
+     "count": 2
+    },
+    "run": {
+     "from": 2,
+     "count": 6
+    },
+    "jump": {
+     "from": 8,
+     "count": 1
+    },
+    "fall": {
+     "from": 9,
+     "count": 1
+    },
+    "hurt": {
+     "from": 10,
+     "count": 1
+    },
+    "cheer": {
+     "from": 11,
+     "count": 2
+    },
+    "attack": {
+     "from": 13,
+     "count": 1
+    }
+   },
+   "hitbox": {
+    "w": 18,
+    "h": 34,
+    "anchor": "bottom-center at feetY"
+   }
+  }
+ },
+ "objects": {
+  "hose_heart": {
+   "file": "hose_heart.png",
+   "frameWidth": 22,
+   "frameHeight": 22,
+   "frames": 1,
+   "group": "items"
+  },
+  "hose_jet": {
+   "file": "hose_jet.png",
+   "frameWidth": 22,
+   "frameHeight": 22,
+   "frames": 1,
+   "group": "items"
+  },
+  "hose_blast": {
+   "file": "hose_blast.png",
+   "frameWidth": 22,
+   "frameHeight": 22,
+   "frames": 1,
+   "group": "items"
+  },
+  "hose_hover": {
+   "file": "hose_hover.png",
+   "frameWidth": 22,
+   "frameHeight": 22,
+   "frames": 1,
+   "group": "items"
+  },
+  "hose_gold": {
+   "file": "hose_gold.png",
+   "frameWidth": 22,
+   "frameHeight": 22,
+   "frames": 1,
+   "group": "items"
+  },
+  "tp_roll": {
+   "file": "tp_roll.png",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 4,
+   "group": "items"
+  },
+  "iced_capp": {
+   "file": "iced_capp.png",
+   "frameWidth": 16,
+   "frameHeight": 20,
+   "frames": 1,
+   "group": "items"
+  },
+  "extra_life": {
+   "file": "extra_life.png",
+   "frameWidth": 22,
+   "frameHeight": 15,
+   "frames": 1,
+   "group": "items"
+  },
+  "water_blast": {
+   "file": "water_blast.png",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 2,
+   "group": "items"
+  },
+  "marko_arm": {
+   "file": "marko_arm.png",
+   "frameWidth": 8,
+   "frameHeight": 7,
+   "frames": 1,
+   "group": "items"
+  },
+  "marko_hand": {
+   "file": "marko_hand.png",
+   "frameWidth": 15,
+   "frameHeight": 13,
+   "frames": 1,
+   "group": "items"
+  },
+  "sticky_note": {
+   "file": "sticky_note.png",
+   "frameWidth": 12,
+   "frameHeight": 10,
+   "frames": 3,
+   "group": "items"
+  },
+  "sock": {
+   "file": "sock.png",
+   "frameWidth": 14,
+   "frameHeight": 14,
+   "frames": 1,
+   "group": "items"
+  },
+  "controller": {
+   "file": "controller.png",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 1,
+   "group": "items"
+  },
+  "mic_wave": {
+   "file": "mic_wave.png",
+   "frameWidth": 16,
+   "frameHeight": 24,
+   "frames": 2,
+   "group": "items"
+  },
+  "floatmingo": {
+   "file": "floatmingo.png",
+   "frameWidth": 32,
+   "frameHeight": 28,
+   "frames": 2,
+   "group": "enemies"
+  },
+  "plunger_snapper": {
+   "file": "plunger_snapper.png",
+   "frameWidth": 22,
+   "frameHeight": 32,
+   "frames": 2,
+   "group": "enemies"
+  },
+  "headset_bat": {
+   "file": "headset_bat.png",
+   "frameWidth": 28,
+   "frameHeight": 22,
+   "frames": 2,
+   "group": "enemies"
+  },
+  "cat_paw": {
+   "file": "cat_paw.png",
+   "frameWidth": 40,
+   "frameHeight": 48,
+   "frames": 1,
+   "group": "enemies"
+  },
+  "dog_paw": {
+   "file": "dog_paw.png",
+   "frameWidth": 40,
+   "frameHeight": 48,
+   "frames": 1,
+   "group": "enemies"
+  },
+  "shade_crawler": {
+   "file": "shade_crawler.png",
+   "frameWidth": 44,
+   "frameHeight": 32,
+   "frames": 2,
+   "group": "enemies"
+  },
+  "shade_brute": {
+   "file": "shade_brute.png",
+   "frameWidth": 56,
+   "frameHeight": 60,
+   "frames": 2,
+   "group": "enemies"
+  },
+  "prize_block": {
+   "file": "prize_block.png",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 3,
+   "group": "tiles"
+  },
+  "used_block": {
+   "file": "used_block.png",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 1,
+   "group": "tiles"
+  },
+  "porcelain_brick": {
+   "file": "porcelain_brick.png",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 1,
+   "group": "tiles"
+  },
+  "spikes": {
+   "file": "spikes.png",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 1,
+   "group": "tiles"
+  },
+  "platform": {
+   "file": "platform.png",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 1,
+   "group": "tiles"
+  },
+  "pipe_top": {
+   "file": "pipe_top.png",
+   "frameWidth": 32,
+   "frameHeight": 16,
+   "frames": 1,
+   "group": "tiles"
+  },
+  "pipe_body": {
+   "file": "pipe_body.png",
+   "frameWidth": 32,
+   "frameHeight": 16,
+   "frames": 1,
+   "group": "tiles"
+  },
+  "checkpoint": {
+   "file": "checkpoint.png",
+   "frameWidth": 18,
+   "frameHeight": 32,
+   "frames": 2,
+   "group": "tiles"
+  },
+  "goal_flush": {
+   "file": "goal_flush.png",
+   "frameWidth": 40,
+   "frameHeight": 64,
+   "frames": 1,
+   "group": "tiles"
+  },
+  "cage": {
+   "file": "cage.png",
+   "frameWidth": 46,
+   "frameHeight": 56,
+   "frames": 1,
+   "group": "tiles"
+  },
+  "ground_gym": {
+   "file": "ground_gym.png",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 2,
+   "group": "tiles"
+  },
+  "ground_shore": {
+   "file": "ground_shore.png",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 2,
+   "group": "tiles"
+  },
+  "ground_party": {
+   "file": "ground_party.png",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 2,
+   "group": "tiles"
+  },
+  "ground_pipes": {
+   "file": "ground_pipes.png",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 2,
+   "group": "tiles"
+  },
+  "ground_blacktop": {
+   "file": "ground_blacktop.png",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 2,
+   "group": "tiles"
+  },
+  "ground_park": {
+   "file": "ground_park.png",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 2,
+   "group": "tiles"
+  },
+  "ground_moon": {
+   "file": "ground_moon.png",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 2,
+   "group": "tiles"
+  },
+  "ground_server": {
+   "file": "ground_server.png",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 2,
+   "group": "tiles"
+  },
+  "ground_jackson": {
+   "file": "ground_jackson.png",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 2,
+   "group": "tiles"
+  },
+  "ground_lair": {
+   "file": "ground_lair.png",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 2,
+   "group": "tiles"
+  },
+  "jackson_gate": {
+   "file": "jackson_gate.png",
+   "frameWidth": 112,
+   "frameHeight": 80,
+   "frames": 1,
+   "group": "tiles"
+  },
+  "lamp_post": {
+   "file": "lamp_post.png",
+   "frameWidth": 18,
+   "frameHeight": 60,
+   "frames": 1,
+   "group": "tiles"
+  },
+  "park_bench": {
+   "file": "park_bench.png",
+   "frameWidth": 32,
+   "frameHeight": 20,
+   "frames": 1,
+   "group": "tiles"
+  }
+ },
+ "themes": [
+  {
+   "id": "gym",
+   "name": "Leg Day",
+   "skyTop": "#e9ecf2",
+   "skyBottom": "#c5cad8"
+  },
+  {
+   "id": "shore",
+   "name": "Splash Zone",
+   "skyTop": "#8fd3f2",
+   "skyBottom": "#d8f3fb"
+  },
+  {
+   "id": "party",
+   "name": "Sock Hop",
+   "skyTop": "#3a1230",
+   "skyBottom": "#7d2743"
+  },
+  {
+   "id": "pipes",
+   "name": "Porcelain Depths",
+   "skyTop": "#173442",
+   "skyBottom": "#2b5d6b"
+  },
+  {
+   "id": "blacktop",
+   "name": "Stretch Goals",
+   "skyTop": "#7ec8f5",
+   "skyBottom": "#cfeefd"
+  },
+  {
+   "id": "park",
+   "name": "Catdog Park",
+   "skyTop": "#39407a",
+   "skyBottom": "#8572c4"
+  },
+  {
+   "id": "moon",
+   "name": "Howling Woods",
+   "skyTop": "#0f1130",
+   "skyBottom": "#2b2f66"
+  },
+  {
+   "id": "server",
+   "name": "Lag Spike",
+   "skyTop": "#0b0f1c",
+   "skyBottom": "#18243a"
+  },
+  {
+   "id": "jackson",
+   "name": "Jackson Park",
+   "skyTop": "#0d0e17",
+   "skyBottom": "#2a2833"
+  },
+  {
+   "id": "lair",
+   "name": "Headset HQ",
+   "skyTop": "#12081a",
+   "skyBottom": "#3c1238"
+  }
+ ]
+}
