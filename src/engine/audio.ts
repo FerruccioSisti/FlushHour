@@ -1,8 +1,18 @@
 import { VoiceRules, type VoiceId } from './voice';
-import { TRACKS, type TrackId } from './music';
+import { TRACKS, type ChipId, type ClubId, type TrackId } from './music';
+import songs from '../../expansion/audio/music.json';
+import clubUrl from '../../expansion/audio/club_theme.mp3?inline';
+import clubBossUrl from '../../expansion/audio/club_theme_boss.mp3?inline';
 import shortUrl from '../../assets/audio/voice_short.mp3?inline';
 import fullUrl from '../../assets/audio/voice_full.mp3?inline';
 
+/** The group's own song. `chip` stands in only if a browser can't decode the recording. */
+export const SONGS: Record<ClubId, { url: string; loopStart: number; loopEnd: number; chip: ChipId }> = {
+  club: { url: clubUrl, loopStart: songs.tracks.club_theme.loopStart, loopEnd: songs.tracks.club_theme.loopEnd, chip: 'title' },
+  clubboss: { url: clubBossUrl, loopStart: songs.tracks.club_theme_boss.loopStart, loopEnd: songs.tracks.club_theme_boss.loopEnd, chip: 'final' },
+};
+const isSong = (id: TrackId | null): id is ClubId => id === 'club' || id === 'clubboss';
+const bytes = (url: string) => { const bin = atob(url.slice(url.indexOf(',') + 1)); const buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i); return buf.buffer; };
 type Wave = OscillatorType | 'noise';
 interface Tone { w: Wave; f: number; to?: number; d: number; v?: number; at?: number; seq?: number[]; lp?: number }
 
@@ -52,6 +62,21 @@ export const SFX = {
   w_charge: [T('sawtooth', 90, 0.6, { to: 380, v: 0.45, lp: 1600 })],
   w_mic: [T('sine', 1700, 0.6, { to: 2300, v: 0.35 }), T('square', 1700, 0.6, { to: 2300, v: 0.06 })],
   w_slam: [T('triangle', 700, 0.6, { to: 140, v: 0.8 })],
+  bell: [T('triangle', 1320, 0.9, { v: 0.6 }), T('square', 1980, 0.5, { v: 0.12 }), T('triangle', 1320, 0.9, { at: 0.22, v: 0.6 })],
+  cheer: [T('noise', 1500, 0.9, { to: 2600, v: 0.22 }), T('noise', 900, 0.9, { at: 0.1, v: 0.16 })],
+  kaching: [T('square', 1568, 0.07, { v: 0.26 }), T('square', 2093, 0.22, { at: 0.07, v: 0.26 }), T('noise', 7000, 0.06, { v: 0.2 })],
+  sold: [T('noise', 1200, 0.1, { v: 0.6 }), T('triangle', 130, 0.2, { to: 60, v: 0.9 })],
+  rev: [T('sawtooth', 70, 0.35, { to: 210, v: 0.4, lp: 900 }), T('sawtooth', 80, 0.5, { at: 0.38, to: 260, v: 0.4, lp: 1000 })],
+  puff: [T('noise', 900, 0.22, { to: 300, v: 0.2 })],
+  ping: [T('sine', 1175, 0.1, { v: 0.4 }), T('sine', 1568, 0.18, { at: 0.09, v: 0.4 })],
+  w_grapple: [T('square', 392, 0.55, { seq: [392, 392, 523, 523, 659], v: 0.32 })],
+  w_rope: [T('triangle', 300, 0.45, { seq: [300, 200, 420], v: 0.7 })],
+  w_elbow: [T('triangle', 500, 0.6, { to: 1200, v: 0.7 })],
+  w_kick: [T('sawtooth', 260, 0.5, { seq: [260, 390, 520], v: 0.3, lp: 2000 })],
+  w_crutch: [T('square', 620, 0.4, { seq: [620, 930, 620], v: 0.3 })],
+  w_sold: [T('square', 880, 1, { seq: [880, 0, 880, 0, 880, 0, 1175, 1175], v: 0.24 })],
+  w_bars: [T('triangle', 1400, 0.55, { to: 500, v: 0.6 })],
+  w_jets: [T('noise', 600, 0.6, { to: 2600, v: 0.45 }), T('sine', 400, 0.6, { to: 900, v: 0.25 })],
   w_lightning: [T('square', 1600, 0.5, { seq: [1600, 0, 1600, 0, 1600], v: 0.14 })],
 } satisfies Record<string, Tone[]>;
 export type SfxId = keyof typeof SFX;
@@ -64,12 +89,13 @@ class AudioEngine {
   private voiceSrc: AudioBufferSourceNode | null = null;
   readonly rules = new VoiceRules({ short: 1, full: 6 });
   private vol = { master: 0.8, music: 0.6, sfx: 0.8, voice: 1 };
+  private songs: Partial<Record<ClubId, AudioBuffer | null>> = {}; private songSrc: AudioBufferSourceNode | null = null; private songG!: GainNode;
   private track: TrackId | null = null;
   private wanted: TrackId | null = null;
   private step = 0; private nextT = 0; private timer = 0;
   private lastSfx = new Map<string, number>();
   private muted = false;
-  status = { voicesLoaded: 0, voicePlays: { short: 0, full: 0 } };
+  status = { songsLoaded: 0, voicesLoaded: 0, voicePlays: { short: 0, full: 0 } };
 
   /** Must run inside a user gesture. */
   start() {
@@ -78,16 +104,15 @@ class AudioEngine {
       const ctx = this.ctx = new AudioContext();
       const g = (to: AudioNode) => { const n = ctx.createGain(); n.connect(to); return n; };
       const comp = ctx.createDynamicsCompressor(); comp.connect(ctx.destination);
-      this.master = g(comp); this.duckG = g(this.master); this.musicG = g(this.duckG); this.sfxG = g(this.master); this.voiceG = g(this.master);
+      this.master = g(comp); this.duckG = g(this.master); this.musicG = g(this.duckG); this.sfxG = g(this.master); this.voiceG = g(this.master); this.songG = g(this.musicG); this.songG.gain.value = 1.1;
       this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const d = this.noise.getChannelData(0); let v = 0, r = 7;
       for (let i = 0; i < d.length; i++) { if (i % 3 === 0) { r = (r * 16807) % 2147483647; v = (r / 2147483647) * 2 - 1; } d[i] = v; }
       this.applyVolumes();
       for (const [id, url] of [['short', shortUrl], ['full', fullUrl]] as [VoiceId, string][]) {
-        const bin = atob(url.slice(url.indexOf(',') + 1)); const buf = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-        ctx.decodeAudioData(buf.buffer).then(b => { this.voices[id] = b; this.rules.setLength(id, b.duration); this.status.voicesLoaded++; }, e => console.error('voice clip failed to decode', e));
+        ctx.decodeAudioData(bytes(url)).then(b => { this.voices[id] = b; this.rules.setLength(id, b.duration); this.status.voicesLoaded++; }, e => console.error('voice clip failed to decode', e));
       }
+      for (const id of ['club', 'clubboss'] as ClubId[]) ctx.decodeAudioData(bytes(SONGS[id].url)).then(b => { this.songs[id] = b; this.status.songsLoaded++; if (this.track === id) this.playSong(id); }, e => { this.songs[id] = null; console.error('song failed to decode', e); });
       this.timer = window.setInterval(() => this.pump(), 40);
       if (this.wanted) { const w = this.wanted; this.wanted = null; this.music(w); }
     } catch (e) { console.warn('audio unavailable', e); this.ctx = null; }
@@ -148,12 +173,20 @@ class AudioEngine {
   music(id: TrackId | null) {
     if (!this.ctx) { this.wanted = id; return; }
     if (id === this.track) return;
+    if (this.songSrc) { try { this.songSrc.stop(); } catch { /* done */ } this.songSrc.disconnect(); this.songSrc = null; }
+    if (isSong(id)) this.playSong(id);
     this.track = id; this.step = 0; this.nextT = this.ctx.currentTime + 0.06;
+  }
+  /** Loops between the supplied loop points, sample-exact, with no gap. */
+  private playSong(id: ClubId) {
+    const b = this.songs[id]; if (!b || this.songSrc) return;
+    const s = this.songSrc = this.ctx!.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = SONGS[id].loopStart; s.loopEnd = SONGS[id].loopEnd; s.connect(this.songG); s.start(0, SONGS[id].loopStart);
   }
   get currentTrack() { return this.ctx ? this.track : this.wanted; }
   private pump() {
     const ctx = this.ctx!; if (!this.track || ctx.state !== 'running') return;
-    const tr = TRACKS[this.track];
+    if (isSong(this.track) && this.songs[this.track] !== null) return; // the recording plays by itself
+    const tr = TRACKS[isSong(this.track) ? SONGS[this.track].chip : this.track];
     if (this.nextT < ctx.currentTime - 0.3) this.nextT = ctx.currentTime + 0.05;
     while (this.nextT < ctx.currentTime + 0.14) {
       const sd = 60 / tr.bpm / 4;

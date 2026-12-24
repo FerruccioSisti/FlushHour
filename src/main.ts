@@ -28,7 +28,7 @@ async function boot() {
   const q = new URLSearchParams(location.search);
   if (app.debug && q.has('level')) app.go(new PlayScene(app, q.get('level')! in BY_ID ? q.get('level')! : idAt(Number(q.get('level')) || 1), 'practice', q.has('cp') ? Number(q.get('cp')) : -1));
   else app.go(new CardScene(app));
-  if (app.debug) Object.assign(window, { __fh: { app, view, PlayScene, MapScene, TitleScene, CardScene, CreditsScene, InternetScene, SecretScene, SettingsScene, CutsceneScene, ORDER, place, newRun, scenes: { intro, ending, jacksonIntro, reunion } } });
+  if (app.debug) Object.assign(window, { __fh: { app, view, PlayScene, MapScene, TitleScene, CardScene, CreditsScene, InternetScene, SecretScene, SettingsScene, CutsceneScene, ORDER, place, newRun, scenes: { intro, ending: ending([true, false, true]), jacksonIntro, reunion } } });
 
   let last = performance.now(), acc = 0;
   const frame = (now: number) => {

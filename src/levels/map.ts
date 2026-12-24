@@ -1,5 +1,7 @@
 /** Turns a drawn block of text into map rows. Rows are bottom-aligned, so tall empty skies can be left out. */
 export const M = (s: string): string[] => s.split('\n').map(l => l.trim()).filter(Boolean);
+/** Raises a chunk: its bottom row repeats n times, so a level can climb. */
+export const up = (n: number, s: string): string[] => { const r = M(s); return [...r, ...new Array<string>(n).fill(r[r.length - 1])]; };
 /*
  * MAP SYMBOLS
  *  #  ground            B  brick             =  drop-through platform     ^  spikes

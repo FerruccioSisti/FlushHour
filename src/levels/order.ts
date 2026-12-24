@@ -1,5 +1,5 @@
 /** Level ids in play order. Code refers to levels by id, so moving one here moves it everywhere (map, saves, titles). */
-export const ORDER = ['legday', 'splash', 'sockhop', 'depths', 'stretch', 'catdog', 'woods', 'lagspike', 'jackson', 'tower'] as const;
+export const ORDER = ['legday', 'splash', 'sockhop', 'depths', 'stretch', 'nightshift', 'catdog', 'fender', 'lunch', 'woods', 'mainevent', 'lagspike', 'jackson', 'groupchat', 'tower'] as const;
 /** The ten slots of the first release, for reading its saves. */
 export const LEGACY = ['legday', 'splash', 'sockhop', 'depths', 'stretch', 'catdog', 'woods', 'lagspike', 'jackson', 'tower'];
 export const COUNT: number = ORDER.length;

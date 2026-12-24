@@ -29,9 +29,9 @@ const ledgeAhead = (w: World, e: Ent, dir: number) => { const tx = Math.floor((e
 // ---------------------------------------------------------------- items
 export class Bill extends Ent {
   w = 20; h = 13; base = 0;
-  constructor(x: number, y: number, public hidden: boolean) { super(); this.place(x, y); this.vy = hidden ? 0 : -150; this.base = this.y; }
+  constructor(x: number, y: number, public hidden: boolean, public gift = false) { super(); this.place(x, y); this.vy = hidden ? 0 : -150; this.base = this.y; }
   update(w: World) { if (!this.hidden) { physics(w, this, 500); if (this.t > 9) this.dead = true; } }
-  touch(w: World) { if (this.t < 0.25) return; this.dead = true; w.emit({ t: 'bill', hidden: this.hidden }); w.emit({ t: 'voice', id: 'short' }); w.popup('1UP', this.cx, this.y - 4, '#8fe08a'); w.burst(this.cx, this.cy, ['#8fe08a', '#ffffff'], 12, 100); }
+  touch(w: World) { if (this.t < 0.25) return; this.dead = true; w.emit({ t: 'bill', hidden: this.hidden, gift: this.gift }); w.emit({ t: 'voice', id: 'short' }); w.popup('1UP', this.cx, this.y - 4, '#8fe08a'); w.burst(this.cx, this.cy, ['#8fe08a', '#ffffff'], 12, 100); }
   draw(_w: World, c: C, x: number, y: number) { if (!this.hidden && this.t > 7 && Math.floor(this.t * 10) % 2) return; drawObj(c, 'extra_life', 0, x + 10, y + 14 + Math.sin(this.t * 4) * 1.5); }
 }
 export class Capp extends Ent {
@@ -176,7 +176,7 @@ export class Band extends Ent {
 }
 export class Rope extends Ent {
   len: number; ax: number; ay: number; th = 0.45; om = 0; held = false; ext = 0; z = 1; always = true;
-  constructor(x: number, y: number, len: number) { super(); this.len = len * TILE; this.ax = x; this.ay = y - TILE; this.w = this.h = 16; this.pos(); }
+  constructor(x: number, y: number, len: number, public skin = '') { super(); this.len = len * TILE; this.ax = x; this.ay = y - TILE; this.w = this.h = 16; this.pos(); }
   private pos() { const L = this.len + this.ext; this.x = this.ax + Math.sin(this.th) * L - 8; this.y = this.ay + Math.cos(this.th) * L - 8; }
   pump(d: number) { this.om += d * 2.6 * DT; }
   release(w: World) { const L = this.len + this.ext, p = w.player; p.vx = Math.max(-230, Math.min(230, Math.cos(this.th) * this.om * L * 1.05)); p.vy = Math.min(-150, -Math.sin(this.th) * this.om * L * 0.8 - 215); this.held = false; p.launch = 0.05; w.sfx('snap', 0.5); }
@@ -192,6 +192,7 @@ export class Rope extends Ent {
     const ax = x + 8 - (this.cx - this.ax), ay = y + 8 - (this.cy - this.ay);
     pxLine(c, DARK, ax - 1, ay, x + 7, y + 8, 4); pxLine(c, '#ff9a3a', ax, ay, x + 8, y + 8, 2);
     rect(c, DARK, ax - 5, ay - 4, 11, 6); rect(c, '#ffd84a', ax - 4, ay - 3, 9, 4);
+    if (this.skin === 'rig') { rect(c, DARK, x - 2, y + 2, 20, 12); rect(c, '#8a90a6', x - 1, y + 3, 18, 10); rect(c, '#ffe98a', x + 2, y + 10, 12, 4); rect(c, '#ffffff', x + 5, y + 11, 6, 2); return; }
     pxDisc(c, DARK, x + 8, y + 8, 6); pxDisc(c, '#ff6fa8', x + 8, y + 8, 5); rect(c, '#ffd0e2', x + 5, y + 5, 3, 2);
   }
 }
@@ -345,12 +346,13 @@ export class Moe extends Ent {
 }
 const AN = CHARS.marko.stretchArmAnchor!, MK = CHARS.marko;
 export class Marko extends Ent {
-  enemy = true; w = MK.hitbox.w; h = MK.hitbox.h; st: 'walk' | 'windup' | 'stretch' | 'splits' | 'boing' = 'walk'; k = 0; arm = 0; cd = 0.4; hp: number; out = 0; back = false; home: number; platform = false; reach: number; hitT = 0;
+  enemy = true; w = MK.hitbox.w; h = MK.hitbox.h; st: 'walk' | 'windup' | 'stretch' | 'splits' | 'boing' = 'walk'; k = 0; arm = 0; cd = 0.4; hp: number; out = 0; back = false; home: number; platform = false; reach: number; hitT = 0; duel = false; chip = 0;
   constructor(x: number, y: number, public tough = false, reach = 8) { super(); this.place(x, y); this.home = x; this.face = -1; this.hp = tough ? 2 : 1; this.platform = tough; this.reach = reach * TILE; }
   get armY() { return this.feet - (MK.feetY - AN.y); }
   get armX() { return this.cx + this.face * (AN.x - MK.frameWidth / 2); }
   get box() { const b = MK.hitboxByAnim![this.st === 'stretch' ? 'windup' : this.st] ?? MK.hitbox; return { x: this.cx - b.w / 2, y: this.feet - b.h, w: b.w, h: b.h }; }
   armBox() { const a = this.armX; return { x: this.face > 0 ? a : a - this.arm, y: this.armY - 3, w: this.arm, h: 7 }; }
+  get open() { return this.st !== 'stretch' && this.st !== 'boing'; }
   get bridge() { return this.tough && this.st === 'stretch' && this.out > 0.5 && this.arm > 20; }
   surface(px: number) { if (!this.bridge) return null; const b = this.armBox(); return px > b.x - 3 && px < b.x + b.w + 3 ? b.y : null; }
   update(w: World) {
@@ -359,7 +361,7 @@ export class Marko extends Ent {
     this.vx = 0;
     if (this.st === 'walk') {
       this.cd -= DT; const d = p.cx - this.cx;
-      if (this.cd <= 0 && Math.abs(d) < (this.tough ? this.reach + 40 : 140) && Math.abs(p.feet - this.feet) < (this.tough ? 90 : 60) && w.onScreen(this, -6)) { this.face = d < 0 ? -1 : 1; this.st = 'windup'; this.k = 0; w.sfx('creak'); }
+      if (this.cd <= 0 && Math.abs(d) < (this.duel ? 300 : this.tough ? this.reach + 40 : 140) && Math.abs(p.feet - this.feet) < (this.tough ? 90 : 60) && w.onScreen(this, -6)) { this.face = d < 0 ? -1 : 1; this.st = 'windup'; this.k = 0; w.sfx('creak'); }
       else if (!this.tough) { this.vx = this.face * 24; if (Math.abs(this.cx - this.home) > 40 && (this.cx - this.home) * this.face > 0) this.face *= -1; }
       const r = physics(w, this); if (r.wall || (this.vx && r.ground && ledgeAhead(w, this, this.face))) this.face *= -1;
       return;
@@ -380,7 +382,7 @@ export class Marko extends Ent {
   /** Beating the bridge Marko leaves rubber bands across the gap, so nobody gets stranded. */
   private reward(w: World) { const ty = Math.floor((this.feet + 2) / TILE), tx = Math.floor(this.cx / TILE); let x = tx; while (x > 0 && w.solid(x, ty)) x--; for (let n = 0; n < 14 && x > 0 && !w.solid(x, ty); n++, x--) w.tiles[ty * w.W + x] = TI.ONEWAY; }
   stomp(w: World) { if (--this.hp <= 0) this.beat(w); else { this.st = 'walk'; this.k = 0; this.cd = 0.8; this.arm = 0; this.hitT = 0.5; w.popup('*boing*', this.cx, this.y - 4); } return 'hit' as const; }
-  shot(w: World) { if (this.tough) { w.popup('tickles!', this.cx, this.y - 4); return true; } this.beat(w); return true; }
+  shot(w: World) { if (this.duel) { if (++this.chip % 4 === 0) this.stomp(w); return true; } if (this.tough) { w.popup('tickles!', this.cx, this.y - 4); return true; } this.beat(w); return true; }
   golden(w: World) { this.beat(w); }
   draw(_w: World, c: C, x: number, y: number) {
     const cx = x + this.w / 2, f = y + this.h, fl = this.face < 0;

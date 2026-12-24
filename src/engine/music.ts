@@ -1,6 +1,9 @@
 // Original chiptune loops. Melodies are written by hand, one bar per '|', sixteen steps a bar.
 // A token is a note (c5, f#4), '-' holds the previous note, '.' is silence. Tokens split the bar evenly.
-export type TrackId = 'title' | 'map' | 'gym' | 'shore' | 'party' | 'pipes' | 'school' | 'woods' | 'server' | 'jackson' | 'boss' | 'final' | 'gold' | 'victory' | 'lair';
+export type ChipId = 'title' | 'map' | 'gym' | 'shore' | 'party' | 'pipes' | 'school' | 'woods' | 'server' | 'jackson' | 'boss' | 'final' | 'gold' | 'victory' | 'lair' | 'night' | 'lunch' | 'arena';
+/** The $5 Club song comes as two finished recordings (expansion/audio), everything else is synthesized below. */
+export type ClubId = 'club' | 'clubboss';
+export type TrackId = ChipId | ClubId;
 export interface Note { f: number; len: number }
 export interface Channel { kind: 'lead' | 'arp' | 'bass' | 'saw' | 'drum'; vol: number; notes: (Note | null)[] }
 export interface Track { bpm: number; channels: Channel[] }
@@ -53,7 +56,7 @@ function make(d: Def): Track {
   return { bpm: d.bpm, channels };
 }
 
-export const TRACKS: Record<TrackId, Track> = {
+export const TRACKS: Record<ChipId, Track> = {
   title: make({ bpm: 104, ch: 'D Bm G A D Bm Em A G A F#m Bm Em A D D', arpPat: '0.1.2.1.3.1.2.1.', arpOct: 5, arpVol: 0.35, bassPat: 'r-----f-r---f---', drum: ['k...h...s...h...'],
     lead: 'f#5 - a5 f#5 | d5 - - e5 | g5 f#5 e5 d5 | e5 - - . | f#5 - a5 b5 | d6 - b5 a5 | g5 f#5 e5 g5 | a5 - - . | b5 - a5 g5 | a5 - g5 f#5 | a5 f#5 c#5 f#5 | d5 - - . | g5 - f#5 e5 | c#5 e5 a5 g5 | f#5 - e5 d5 | d5 - - .' }),
   map: make({ bpm: 112, ch: 'C Am F G C Am Dm G', arpPat: '0..1..2.0..1..2.', bassPat: 'r...f...r...f.o.', drum: ['k..hs..hk.khs..h'],
@@ -80,6 +83,12 @@ export const TRACKS: Record<TrackId, Track> = {
     lead: 'e5 . e5 . g5 . e5 b4 | e5 g5 b5 a5 g5 f#5 e5 . | g5 . g5 . c6 . g5 e5 | f#5 a5 d6 c6 b5 a5 f#5 . | e5 . e5 . g5 . e5 b4 | e5 g5 b5 e6 d6 b5 g5 . | c6 - b5 - a5 - g5 - | f#5 - d#5 - b4 - . . | e6 - - b5 - - g5 - | d6 - - b5 - - g5 - | c#6 - - a5 - - e5 - | e6 - c6 - g5 - . . | e6 d6 b5 g5 e5 g5 b5 . | d6 c6 a5 f#5 d5 f#5 a5 . | c6 b5 g5 e5 c5 e5 g5 . | b5 a5 f#5 d#5 b4 d#5 f#5 .' }),
   final: make({ bpm: 168, ch: 'Am Am F G Am Am F E7 Dm Am Dm E7 F G G#d E7', arpPat: '0123012301230123', arpVol: 0.4, bassPat: 'r.rrr.rrr.rrr.of', drum: ['k.k.s.k.k.k.s.kh', 'k.k.s.k.k.k.s.ss'], saw: true,
     lead: 'a5 . a5 . c6 a5 . e6 | d6 . c6 . b5 . a5 . | f5 . f5 . a5 f5 . c6 | b5 . a5 . g5 . d5 . | a5 . a5 . c6 a5 . e6 | g6 . e6 . d6 . c6 . | a5 c6 f6 - e6 d6 c6 . | b5 - g#5 - e5 - . . | f6 - - e6 - - d6 - | e6 - - c6 - - a5 - | f6 - e6 - d6 - a5 - | g#5 b5 d6 e6 - . . . | c6 . a5 . f5 . a5 c6 | d6 . b5 . g5 . b5 d6 | d6 . b5 . g#5 . b5 d6 | e6 - - - g#5 - b5 -' }),
+  night: make({ bpm: 100, ch: 'Fm7 Fm7 A#m7 A#m7 C#  D# Cm7 Fm7 Fm7 Fm7 A#m7 D#7 G#  C# Cm7 C7', arpPat: '..0.2...1.0.3...', arpOct: 5, arpVol: 0.34, bassPat: 'r--.r.o.--.r.f..', drum: ['k..h..s..k.h..s.', 'k..h..s..k.hs.sh'],
+    lead: 'c5 . d#5 f5 - . g#5 . | g5 f5 d#5 c5 - . . . | c#5 . f5 g#5 - . a#5 . | g#5 f5 c#5 a#4 - . . . | f5 - g#5 - c6 - a#5 g#5 | g5 - a#5 - d#5 - . . | d#5 . g5 . a#5 . g5 d#5 | f5 - - - . . c5 d#5 | f5 . g#5 c6 - . a#5 . | g#5 g5 f5 d#5 - . f5 . | c#6 . a#5 . f5 . c#6 c6 | a#5 - g5 - d#5 - . . | c6 - g#5 - d#5 - g#5 c6 | c#6 - g#5 - f5 - . . | d#6 . c6 . a#5 . g5 . | e5 - g5 - a#5 - c6 .' }),
+  lunch: make({ bpm: 152, ch: 'C C F F G G C G C Am F D7 G E7 F G', arpPat: '0.21.02.0.21.02.', arpVol: 0.42, bassPat: 'r...f...r...f.o.', drum: ['k.hhs.h.k.k.s.h.', 'k.hhs.h.k.hsshss'],
+    lead: 'g5 e5 c5 e5 g5 . c6 . | b5 c6 b5 g5 e5 . . . | a5 f5 c5 f5 a5 . d6 . | c6 d6 c6 a5 f5 . . . | d6 b5 g5 b5 d6 . f6 . | e6 d6 b5 g5 a5 b5 . . | c6 . g5 . e5 . g5 . | b5 - d6 - g5 . . . | e6 . e6 d6 c6 . g5 . | a5 . c6 e6 - . c6 . | f6 . e6 . d6 . c6 a5 | f#5 a5 c6 d6 - . . . | b5 d6 g6 . f6 d6 b5 . | g#5 b5 e6 . d6 b5 g#5 . | a5 c6 f6 c6 a5 c6 f6 . | g6 f6 e6 d6 b5 g5 . .' }),
+  arena: make({ bpm: 126, ch: 'Dm Dm A# C Dm Dm Gm A7 Dm F A# C Gm A# A7 A7', arpPat: '0.0.2.0.1.0.2.3.', arpVol: 0.45, bassPat: 'r.rr..r.r.rr.of.', drum: ['k...s...k.k.s...', 'k...s...k.k.s.ss'], saw: true,
+    lead: 'd5 - . d5 f5 - . a5 | g5 f5 g5 a5 - . d5 . | a#5 - . a5 g5 - f5 . | g5 - e5 - c5 - . . | d5 - . d5 f5 - . a5 | d6 - c6 a5 - . f5 . | g5 a#5 d6 - c6 a#5 g5 . | a5 - c#6 - e6 - . . | f6 - - d6 - - a5 - | c6 - - a5 - - f5 - | d6 - - a#5 - - f5 - | e6 - - c6 - - g5 - | d6 c6 a#5 g5 d5 g5 a#5 . | f6 d6 a#5 f5 a#5 d6 f6 . | e6 . e6 . c#6 . a5 . | e6 g6 e6 c#6 a5 - . .' }),
   gold: make({ bpm: 176, ch: 'C F G C Am F G G', arpPat: '0213021302130213', arpOct: 5, bassPat: 'r.o.r.o.r.o.r.o.', drum: ['k.hhs.hhk.hhs.hh'],
     lead: 'e6 . c6 . g5 . c6 e6 | f6 . c6 . a5 . c6 f6 | g6 . d6 . b5 . d6 g6 | e6 d6 c6 g5 c6 - . . | e6 . c6 . a5 . c6 e6 | f6 e6 d6 c6 a5 c6 f6 . | g6 f6 e6 d6 b5 d6 g6 . | g5 a5 b5 c6 d6 e6 f6 g6' }),
   victory: make({ bpm: 128, ch: 'C G Am F C G F G Am Em F C Dm G C C', arpPat: '0.1.2.1.3.2.1.2.', bassPat: 'r...o.r.f...o.r.', drum: ['k..hs.h.k.khs.h.', 'k..hs.h.k.khs.ss'],

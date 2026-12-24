@@ -5,11 +5,11 @@ import { FIRST, LEGACY, ORDER } from '../levels/order';
 export interface Settings {
   bindings: Bindings; master: number; music: number; sfx: number; voice: number;
   shake: 0 | 1 | 2; reducedFlash: boolean; fullscreen: boolean; showTimer: boolean; alwaysRun: boolean;
-  infiniteLives: boolean; extraHearts: boolean; speed: number; infiniteJumps: boolean;
+  infiniteLives: boolean; extraHearts: boolean; speed: number; infiniteJumps: boolean; holdGrab: boolean;
 }
 export const defaultSettings = (): Settings => ({
   bindings: defaultBindings(), master: 8, music: 6, sfx: 8, voice: 10, shake: 2, reducedFlash: false, fullscreen: false, showTimer: true,
-  alwaysRun: false, infiniteLives: false, extraHearts: false, speed: 100, infiniteJumps: false,
+  alwaysRun: false, infiniteLives: false, extraHearts: false, speed: 100, infiniteJumps: false, holdGrab: false,
 });
 
 export type HoseId = 'jet' | 'blast' | 'hover';

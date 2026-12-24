@@ -12,7 +12,7 @@ export type PrizeKind = 'rolls' | 'heart' | HoseId | 'gold' | 'bill';
 /** Entity parameters in level data. `t` picks the kind; everything else is optional tuning. */
 export interface EntDef {
   t: string; w?: number; h?: number; id?: string; to?: string; path?: [number, number][]; on?: number; off?: number; phase?: number;
-  tip?: string; dir?: 1 | -1; dx?: number; dy?: number; period?: number; plunger?: boolean; len?: number; tough?: boolean; prize?: PrizeKind; n?: number;
+  text?: string; skin?: string; seq?: string[]; speed?: number; tip?: string; dir?: 1 | -1; dx?: number; dy?: number; period?: number; rise?: number; plunger?: boolean; len?: number; tough?: boolean; prize?: PrizeKind; n?: number;
 }
 export interface Chunk {
   /** What this stretch teaches or tests. */
@@ -21,11 +21,17 @@ export interface Chunk {
 }
 export interface LevelDef {
   id: string; theme: string; height: number; music: string; chunks: Chunk[];
+  /** Level gets higher as it goes: a fall counts as a pit once there is nothing underneath. */
+  climb?: boolean;
+  /** Stomps in a row fill the crowd meter. */
+  crowd?: boolean;
+  /** Billboards and SOLD signs in the background: tile column and text. */
+  signs?: { x: number; text: string }[];
   defs?: Record<string, EntDef>; tide?: { low: number; high: number }; beat?: number; storm?: boolean; dark?: boolean;
 }
 
 export type WorldEvent =
-  | { t: 'sfx'; id: SfxId; vol?: number } | { t: 'voice'; id: VoiceId } | { t: 'roll' } | { t: 'bill'; hidden: boolean } | { t: 'capp'; i: number }
+  | { t: 'sfx'; id: SfxId; vol?: number } | { t: 'voice'; id: VoiceId } | { t: 'roll' } | { t: 'bill'; hidden: boolean; gift?: boolean } | { t: 'steal'; by: { loot: number } } | { t: 'rollback'; n: number } | { t: 'freed'; i: number } | { t: 'capp'; i: number }
   | { t: 'checkpoint'; i: number } | { t: 'died' } | { t: 'complete'; bonus: number } | { t: 'bossdown' } | { t: 'final' } | { t: 'reunion' } | { t: 'secret' } | { t: 'music'; id: string | null };
 
 export interface Line { who: string; text: string }
@@ -55,6 +61,8 @@ export abstract class Ent {
   stomp(_w: World): 'hit' | 'bounce' | 'hurt' { return 'hit'; }
   shot(_w: World, _dir: number): boolean { return true; }
   golden(_w: World) {}
+  /** Touched from the side. Return true if it did something other than hurt. */
+  bump(_w: World): boolean { return false; }
   hurts = true;
   get box() { return this as { x: number; y: number; w: number; h: number }; }
 }

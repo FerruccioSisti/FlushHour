@@ -10,7 +10,7 @@ export class Player {
   onGround = false; coyote = 0; buffer = 0; jumping = false; hovering = false; hoverLeft = P.hoverTime; jetReady = true;
   hearts: number; maxHearts: number; inv = 0; gold = 0; hose: HoseId | null = null; reserve: HoseId | null = null;
   shotCd = 0; ride: Ent | null = null; rope: Ent | null = null; drop = 0; inWater = false; swimCd = 0; ropeCd = 0;
-  state: 'play' | 'pipe' | 'goal' | 'dead' | 'scene' = 'play';
+  state: 'play' | 'pipe' | 'goal' | 'dead' | 'scene' | 'held' = 'play';
   stateT = 0; pipeTo: { x: number; y: number } | null = null; pipeFrom = { x: 0, y: 0 };
   safeX = 0; safeY = 0; anim = 'idle'; animT = 0; squash = 0; attackT = 0; hurtT = 0; skidT = 0; prevFeet = 0; launch = 0;
   groundTile = 0; airT = 0;

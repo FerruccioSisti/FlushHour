@@ -1,4 +1,4 @@
-import { TILE, VIEW_H, VIEW_W, P } from '../config/tuning';
+import { TILE, VIEW_H, VIEW_W, P, RULES } from '../config/tuning';
 import { drawObj, drawTile, drawChar, THEMES, frame as spriteFrame, makeCanvas } from '../engine/sprites';
 import { drawText, textWidth } from '../engine/font';
 import { STORY } from '../config/story';
@@ -7,6 +7,7 @@ import { place } from '../levels/order';
 import type { World } from './world';
 import { Bill, Bubble, Capp, Lamp, Rooch, drawBubble, pxDisc, rect } from './ents';
 import { drawBackdrop } from './background';
+import { drawTicket } from './gimmicks';
 
 type C = CanvasRenderingContext2D;
 const DARK = '#17121f';
@@ -36,7 +37,7 @@ export function renderWorld(c: C, w: World, o: RenderOpts) {
   let playerDrawn = false;
   const dp = () => { playerDrawn = true; w.player.draw(w, c, cx, cy); };
   // tips go behind the hero so they never hide what you're doing
-  for (const e of w.ents) if (e instanceof Rooch && e.talk > 0 && !w.dialog) drawBubble(c, o.label(STORY.tips[e.tip] ?? e.tip), e.cx - cx, e.y - cy - 8, 190);
+  for (const e of w.ents) if (e instanceof Rooch && e.talk > 0 && !w.dialog && !w.cut) drawBubble(c, o.label(STORY.tips[e.tip] ?? e.tip), e.cx - cx, e.y - cy - 8, 190);
   for (const e of w.ents) { if (e.z < 0) continue; if (hiddenItem(w, e)) continue; if (e.z >= 2 && !playerDrawn) dp(); if (w.onScreen(e, 70)) e.draw(w, c, Math.round(e.x) - cx, Math.round(e.y) - cy); }
   if (!playerDrawn) dp();
 
@@ -52,6 +53,7 @@ export function renderWorld(c: C, w: World, o: RenderOpts) {
   for (const e of w.ents) {
     if (e instanceof Bubble) drawBubble(c, o.label(e.tip), e.cx - cx, e.y - cy - 8, 170);
   }
+  if (w.cut) { const l = w.cut.lines[w.cut.i], p = w.player; const who = l.at; drawBubble(c, l.text, (who ? who.cx : p.cx) - cx, (who ? who.y - 16 : p.y - 12) - cy, 170); drawText(c, o.label('{jump}: next'), 378, 205, { align: 'right', color: '#c9c1ea' }); }
   if (w.flash > 0 && !o.reducedFlash) { c.globalAlpha = 0.35; rect(c, '#ffffff', 0, 0, VIEW_W, VIEW_H); c.globalAlpha = 1; }
   if (o.hitboxes) { const b = (q: { x: number; y: number; w: number; h: number }, col: string) => { const X = q.x - cx, Y = q.y - cy; rect(c, col, X, Y, q.w, 1); rect(c, col, X, Y + q.h - 1, q.w, 1); rect(c, col, X, Y, 1, q.h); rect(c, col, X + q.w - 1, Y, 1, q.h); }; for (const e of w.ents) if (w.onScreen(e)) b(e.box, e.enemy ? '#ff0040' : '#00d0ff'); b(w.player, '#40ff40'); }
   w.cam = oldCam;
@@ -138,6 +140,8 @@ export function drawHud(c: C, w: World, h: HudState) {
   if (p.gold > 0) { const q = Math.min(1, p.gold / P.goldTime); const bl = p.gold < P.goldWarn && Math.floor(p.gold * 8) % 2; rect(c, DARK, 6, gy, 74, 7); rect(c, bl ? '#ffffff' : '#ffd84a', 7, gy + 1, 72 * q, 5); gy += 10; }
   if (p.hose === 'hover' && p.hoverLeft < P.hoverTime) { rect(c, DARK, 6, gy, 38, 5); rect(c, '#6fe07a', 7, gy + 1, 36 * Math.max(0, p.hoverLeft / P.hoverTime), 3); gy += 8; }
   if (w.def.tide) { const t = w.tidePhase(); rect(c, DARK, 358, 26, 20, 34); rect(c, '#d8f3fb', 359, 27, 18, 32); const hh = Math.round(4 + t.v * 24); rect(c, '#2f8fd0', 359, 59 - hh, 18, hh); drawText(c, t.next > 0 ? String(Math.ceil(t.next)) : t.rising ? '\x02' : '\x03', 368, 39, { align: 'center', outline: DARK, color: t.next > 0 && t.next < 3 ? '#ffe45c' : '#ffffff' }); }
+  if (w.def.crowd) { rect(c, DARK, 296, 24, 82, 16); rect(c, '#3a3348', 297, 25, 80, 14); drawText(c, 'CROWD', 337, 26, { align: 'center', shadow: null, color: '#ffe08a' }); for (let i = 0; i < RULES.crowdFull; i++) rect(c, w.crowd > i ? '#ff5d9a' : '#17121f', 300 + i * 12.5, 34, 11, 4); }
+  drawTicket(c, w);
   if (w.boss) { drawText(c, w.boss.name, VIEW_W / 2, 189, { align: 'center', outline: DARK }); rect(c, DARK, 91, 200, 202, 9); rect(c, '#3a3348', 93, 202, 198, 5); rect(c, w.boss.color, 93, 202, Math.max(0, 198 * w.boss.hp / w.boss.max), 5); for (let i = 1; i < w.boss.max && w.boss.max < 12; i++) rect(c, DARK, 92 + Math.round(198 * i / w.boss.max), 202, 1, 5); }
 }
 export function drawDialog(c: C, w: World, label: (s: string) => string) {
@@ -147,7 +151,7 @@ export function dialogBox(c: C, who: string, text: string, t: number, hint: stri
   const y = low ? 161 : 28; // Adam stands high up, so his box goes below him
   rect(c, DARK, 18, y, 348, 54); rect(c, '#fbf6ea', 20, y + 2, 344, 50); rect(c, '#d9cfb8', 20, y + 50, 344, 2);
   rect(c, DARK, 24, y + 6, 40, 42); rect(c, '#3b3654', 25, y + 7, 38, 40);
-  const nm = STORY.names[who]; if (who !== 'shade' && nm) { c.save(); c.beginPath(); c.rect(25, y + 7, 38, 40); c.clip(); drawChar(c, who, Math.floor(t * 6) % 2 && t * 60 < text.length ? 'cheer' : 'idle', 0, 44, y + (who === 'zein' ? 84 : who === 'moe' ? 48 : who === 'adam' ? 62 : 54)); c.restore(); }
+  const nm = STORY.names[who]; if (who !== 'shade' && nm) { c.save(); c.beginPath(); c.rect(25, y + 7, 38, 40); c.clip(); drawChar(c, who, Math.floor(t * 6) % 2 && t * 60 < text.length ? 'cheer' : 'idle', 0, 44, y + (who === 'zein' ? 84 : who === 'moe' ? 48 : who === 'adam' ? 62 : who === 'arsh' ? 74 : who === 'eric' ? 62 : 54)); c.restore(); }
   drawText(c, nm ?? '', 70, y + 6, { color: '#a8203a', shadow: null, bold: true });
   const shown = text.slice(0, Math.floor(t * 60)); // letters appear at 60 per second
   wrapFixed(text, 288).forEach((ln, i) => { const upto = shown.length - ln.start; if (upto > 0) drawText(c, ln.s.slice(0, upto), 70, y + 18 + i * 10, { color: DARK, shadow: null }); });

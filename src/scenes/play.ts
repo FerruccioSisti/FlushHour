@@ -8,6 +8,7 @@ import { DT, RULES, VIEW_H, VIEW_W } from '../config/tuning';
 import { drawText, textWidth } from '../engine/font';
 import { STORY } from '../config/story';
 import { rect } from '../game/ents';
+import { drawGrab } from '../game/bosses2';
 import { Menu, panel } from './menu';
 import { SettingsScene } from './settings';
 import type { TrackId } from '../engine/music';
@@ -32,7 +33,7 @@ export class PlayScene implements Scene {
     const s = this.app.save.settings, r = this.app.save.records;
     this.world = World.make(BY_ID[this.level], {
       sprite: r.playAsViolet && (r.beaten) ? 'violet' : 'hammoudi', hearts: maxHeartsFor(s.extraHearts), hose: this.run.hose, reserve: this.run.reserve, checkpoint: cp, capps: this.capps,
-      billTaken: !!this.run.bills[this.level], noBills: this.replay, seenSpeech: this.seenSpeech >= Math.max(0, cp - 9), permaGold: r.goldToggle && this.app.save.totalCapps >= COUNT * 3, gift, time, god: this.app.god, seed: 1 + ((time * 1000) | 0) + place(this.level) * 77, ...this.extra,
+      billTaken: !!this.run.bills[this.level], noBills: this.replay, seenSpeech: this.seenSpeech >= Math.max(0, cp - 9), startBill: this.mode === 'run' && !this.replay && ['nightshift', 'mainevent'].includes(this.level) && !this.run.gifts[this.level], holdGrab: s.holdGrab, seenCut: this.deathsHere > 0, permaGold: r.goldToggle && this.app.save.totalCapps >= COUNT * 3, gift, time, god: this.app.god, seed: 1 + ((time * 1000) | 0) + place(this.level) * 77, ...this.extra,
     });
     if (this.world.opts.permaGold) this.world.player.gold = 10;
     this.world.billDropped = this.billDropped;
@@ -45,7 +46,7 @@ export class PlayScene implements Scene {
     const app = this.app, s = app.save.settings, w = this.world; this.t += DT; this.fade = Math.max(0, this.fade - DT);
     if (app.debug) this.debugKeys();
     if (this.dying >= 0) { this.dying += DT; if (this.dying > 0.42) this.respawn(); return; }
-    w.opts.infiniteJumps = s.infiniteJumps; w.opts.god = app.god || !!this.extra.god;
+    w.opts.infiniteJumps = s.infiniteJumps; w.opts.holdGrab = s.holdGrab; w.opts.god = app.god || !!this.extra.god;
     let n = this.script ? app.fast : 1;
     if (!this.script) { this.slow += s.speed / 100; if (this.slow < 1) return; this.slow -= 1; }
     let bits = app.input.bits(); if (w.dialog && app.input.mouse.clicked) { w.prevBits = 0; bits |= 8; }
@@ -62,9 +63,12 @@ export class PlayScene implements Scene {
     for (const e of evs) switch (e.t) {
       case 'sfx': app.audio.sfx(e.id, e.vol); break;
       case 'voice': app.audio.voice(e.id); break;
-      case 'music': if (e.id === 'none') app.audio.music(null); else if (e.id) app.audio.music(e.id as TrackId); else if (w.completeT < 0) { if (w.boss) app.audio.music(this.level === LAST ? 'final' : this.level === 'jackson' ? 'jackson' : 'boss'); else this.levelMusic(); } break;
+      case 'music': if (e.id === 'none') app.audio.music(null); else if (e.id) app.audio.music(e.id as TrackId); else if (w.completeT < 0) { if (w.boss) app.audio.music(w.bossMusic as TrackId); else this.levelMusic(); } break;
       case 'roll': if (addRoll(this.run, !this.replay)) { w.popup('1UP', w.player.cx, w.player.y - 14, '#8fe08a'); app.audio.voice('short'); } break;
-      case 'bill': if (e.hidden) this.run.bills[this.level] = true; else this.billDropped = true; this.bills++; this.life(); break;
+      case 'bill': if (e.gift) { this.run.gifts[this.level] = true; if (this.mode === 'run') app.save.saveRun(); } else if (e.hidden) this.run.bills[this.level] = true; else this.billDropped = true; this.bills++; this.life(); break;
+      case 'steal': e.by.loot = Math.min(e.by.loot, this.run.rolls); this.run.rolls -= e.by.loot; break;
+      case 'rollback': for (let i = 0; i < e.n; i++) if (addRoll(this.run, !this.replay)) w.popup('1UP', w.player.cx, w.player.y - 14, '#8fe08a'); break;
+      case 'freed': this.run.freed[e.i] = true; if (this.mode === 'run') app.save.saveRun(); break;
       case 'capp': this.capps[e.i] = true; app.save.records.cappsEver[this.level][e.i] = true; app.save.saveRecords(); break;
       case 'checkpoint': this.saveCp(e.i); break;
       case 'died': this.dying = 0; this.billDropped = w.billDropped; app.audio.music(app.audio.currentTrack === 'gold' ? null : app.audio.currentTrack); break;
@@ -95,8 +99,8 @@ export class PlayScene implements Scene {
     this.app.push(new ClearScene(this.app, this, bonus, isBest, up));
   }
   private finishGame() {
-    this.leaving = true; this.best(); const r = this.app.save.records; const lives = this.run.lives; r.beaten = true; r.furthest = LAST; this.app.save.saveRecords(); if (this.mode === 'run') this.app.save.deleteRun();
-    void lives; this.app.go(new CutsceneScene(this.app, ending, null));
+    this.leaving = true; this.best(); const r = this.app.save.records; const freed = this.run.freed; r.beaten = true; r.furthest = LAST; this.app.save.saveRecords(); if (this.mode === 'run') this.app.save.deleteRun();
+    this.app.go(new CutsceneScene(this.app, ending(freed), null));
   }
   leave() { const a = this.app; if (this.mode === 'run') { this.syncHose(); a.save.saveRun(); } a.go(new MapScene(a, this.mode, this.level)); }
   retryLevel() { this.app.go(new PlayScene(this.app, this.level, this.mode, -1, 0)); }
@@ -106,7 +110,7 @@ export class PlayScene implements Scene {
     renderWorld(c, w, { shake: this.app.top === this ? s.shake : 0, reducedFlash: s.reducedFlash, label: this.app.label, hitboxes: this.app.hitboxes, sprite: w.player.sprite, ghost: g && s.showTimer && gi > 0 && gi + 3 < g.length ? { x: g[gi], y: g[gi + 1], face: g[gi + 2] < g[gi] ? -1 : 1 } : null });
     drawHud(c, w, { lives: this.run.lives, rolls: this.run.rolls, showTimer: s.showTimer, infinite: s.infiniteLives || this.mode === 'practice' });
     if (this.t < 2.2 && w.checkpoint < 0 && !w.dialog) { const x = this.t < 0.25 ? (this.t / 0.25 - 1) * 384 : this.t > 1.9 ? (this.t - 1.9) / 0.3 * 384 : 0; rect(c, '#17121f', x, 84, 384, 40); rect(c, '#c8386a', x, 86, 384, 36); drawText(c, `LEVEL ${place(this.level)}`, 192 + x, 91, { align: 'center', color: '#ffe08a' }); drawText(c, STORY.levelNames[this.level], 192 + x, 103, { align: 'center', bold: true, scale: 1 }); }
-    drawDialog(c, w, this.app.label);
+    drawGrab(c, w, this.app.label); drawDialog(c, w, this.app.label);
     if (this.app.god) drawText(c, 'GOD', 6, 204, { color: '#6fe07a' });
     const f = this.dying >= 0 ? Math.min(1, this.dying / 0.36) : this.fade / 0.3; if (f > 0) iris(c, f, w.player.cx - w.cam.x, w.player.cy - w.cam.y);
   }
@@ -115,7 +119,7 @@ export class PlayScene implements Scene {
     if (t('KeyG')) a.god = !a.god; if (t('KeyH')) a.hitboxes = !a.hitboxes;
     // 1-9 and 0 jump to levels 1-10, with Shift held to levels 11 and up
     const hi = !!(a.input.bits() & 16); for (let i = 0; i < 10; i++) if (t('Digit' + i) && (i || 10) + (hi ? 10 : 0) <= ORDER.length) a.go(new PlayScene(a, idAt((i || 10) + (hi ? 10 : 0)), 'practice'));
-    if (t('KeyN')) a.go(new PlayScene(a, this.level, 'practice', Math.min(this.world.checkpoint + 1, this.level === LAST ? 12 : 5)));
+    if (t('KeyN')) a.go(new PlayScene(a, this.level, 'practice', Math.min(this.world.checkpoint + 1, this.level === LAST ? 12 : 7)));
   }
 }
 /** Closing circle, drawn as pixel rows. */

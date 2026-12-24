@@ -44,6 +44,9 @@ export const P = {
   maxShots: 3,
   trampoline: 455,
   geyser: 300,
+  bidetSpray: 505,
+  ropeBounce: 300,
+  ropeBounceHigh: 410,
 };
 
 export const RULES = {
@@ -54,4 +57,8 @@ export const RULES = {
   enemyBillChance: 0.03,
   hoseRefill: 6,
   voiceCooldown: 4,
+  /** Breaking a grapple: progress per tap, per second of holding (assist), and lost per second. */
+  grabTap: 0.13, grabHold: 0.5, grabDecay: 0.08, grabTime: 3.6,
+  crowdFull: 6,
+  stealMax: 5,
 };

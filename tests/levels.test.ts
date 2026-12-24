@@ -7,7 +7,7 @@ import { BY_ID, LEVELS, place } from '../src/levels';
 import { World, buildGrid } from '../src/game/world';
 import { P } from '../src/config/tuning';
 import { GoldSpot, Goal, Checkpoint, Capp, Bill, Moe, Marko, Bat, Crawler, Brute, Rooch, Lamp } from '../src/game/ents';
-import { Zein } from '../src/game/bosses';
+import { Zein } from '../src/game/bosses2';
 import { TI } from '../src/game/types';
 import { STORY } from '../src/config/story';
 

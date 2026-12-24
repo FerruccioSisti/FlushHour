@@ -1,4 +1,5 @@
-import meta from '../../assets/sprites/sprites.json';
+import base from '../../assets/sprites/sprites.json';
+import more from '../../expansion/sprites/sprites.json';
 
 export interface Anim { from: number; count: number }
 export interface CharMeta {
@@ -7,11 +8,11 @@ export interface CharMeta {
   hitboxByAnim?: Record<string, { w: number; h: number }>; stretchArmAnchor?: { x: number; y: number };
 }
 export interface ObjMeta { file: string; frameWidth: number; frameHeight: number; frames: number }
-export const CHARS = meta.characters as unknown as Record<string, CharMeta>;
-export const OBJS = meta.objects as unknown as Record<string, ObjMeta>;
-export const THEMES = meta.themes;
+export const CHARS = { ...base.characters, ...more.characters } as unknown as Record<string, CharMeta>;
+export const OBJS = { ...base.objects, ...more.objects } as unknown as Record<string, ObjMeta>;
+export const THEMES = [...base.themes, ...more.themes];
 
-const urls = import.meta.glob('../../assets/sprites/*.png', { eager: true, query: '?inline', import: 'default' }) as Record<string, string>;
+const urls = import.meta.glob(['../../assets/sprites/*.png', '../../expansion/sprites/*.png'], { eager: true, query: '?inline', import: 'default' }) as Record<string, string>;
 
 type Variant = 'n' | 'white' | 'gold' | 'grey' | 'ghost' | 'dark';
 const strips = new Map<string, HTMLImageElement>();
@@ -20,7 +21,7 @@ const cache = new Map<string, HTMLCanvasElement>();
 export function loadSprites(): Promise<void> {
   const all = { ...CHARS, ...OBJS };
   return Promise.all(Object.entries(all).map(([name, m]) => new Promise<void>((res, rej) => {
-    const url = urls['../../assets/sprites/' + m.file];
+    const url = urls['../../assets/sprites/' + m.file] ?? urls['../../expansion/sprites/' + m.file];
     if (!url) return rej(new Error('missing sprite ' + m.file));
     const img = new Image();
     img.onload = () => { strips.set(name, img); res(); };

@@ -4,7 +4,9 @@ import { deepClone } from '../src/game/clone';
 import { BY_ID } from '../src/levels';
 import { BIT } from '../src/engine/input';
 import { Pipe, Capp, Checkpoint, Goal, Marko, LagPlat, Bill, Switch } from '../src/game/ents';
-import { Arena, Paw } from '../src/game/bosses';
+import { Paw } from '../src/game/bosses';
+import { Arena } from '../src/game/arena';
+import { FreeBidet, Order, Ingredient } from '../src/game/gimmicks';
 import { TI, type Ent } from '../src/game/types';
 
 const { left: Lf, right: R, down: D, jump: J, run: N, attack: A } = BIT;
@@ -19,7 +21,9 @@ export function targets(w: World): Target[] {
     if (e instanceof Goal) t.push({ name: 'goal', x: e.cx, y: e.feet - 8, done: q => q.completeT >= 0 });
   }
   for (const e of w.ents) if (e instanceof Bill) t.push({ name: 'bill', x: e.cx, y: e.cy, done: q => !q.ents.some(b => b instanceof Bill && b.hidden) });
-  for (const e of w.ents) if (e instanceof Arena) t.push({ name: 'arena', x: e.x + 60, y: Math.min(w.H * 16 - 60, w.floorBelow(e.x + 60, 8) - 8), done: q => !!q.boss });
+  for (const e of w.ents) if (e instanceof Arena) t.push({ name: 'arena', x: e.x + 60, y: w.floorBelow(e.x + 60, 8) - 8, done: q => !!q.boss || q.camLock !== null || !q.ents.some(b => b instanceof Arena && b.x === e.x) });
+  for (const e of w.ents) if (e instanceof FreeBidet) t.push({ name: 'bidet' + e.i, x: e.cx, y: e.cy - 16, done: q => q.freed.includes(e.i) });
+  for (const e of w.ents) if (e instanceof Ingredient) { const o = e.find(w), i = o.seq.indexOf(e.kind); if (i >= 0) t.push({ name: `order${o.n}-${i}`, x: e.cx, y: e.cy, done: q => { const u = q.ents.find(b => b instanceof Order && b.n === e.order) as Order; return u.done || u.got > i; } }); }
   let sw = 0; for (const e of w.ents) if (e instanceof Switch) { const n = sw++; t.push({ name: 'switch' + n, x: e.cx - 48, y: e.cy, done: q => (q.ents.filter(b => b instanceof Switch) as Switch[])[n].on }); }
   // a section that needs a hose hands it out, so the route has to pick it up there
   for (const k in w.prizes) { const pr = w.prizes[k]; if (pr.kind === 'jet' || pr.kind === 'blast' || pr.kind === 'hover') { const x = (+k % w.W) * 16 + 8, y = Math.floor(+k / w.W) * 16 + 40; t.push({ name: `${pr.kind}@${+k % w.W}`, x, y, done: q => q.player.hose === pr.kind && q.player.cx > x - 80 }); } }
@@ -63,13 +67,13 @@ export function fight(w: World, bits: number[], done: (w: World) => boolean, max
   let plan: number[][] = []; const start = w.frame; let seed = 7; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   const M = 8, DEPTH = 9; const opts = [R | N, Lf | N, 0, R | N | J, Lf | N | J, J, R, Lf, R | J, Lf | J]; const hurtAt = w.player.hearts - tolerate;
   const score = (q: World, h0: number) => {
-    const p = q.player; const b = q.ents.find(e => 'hp' in e && 'open' in e) as (Ent & { hp: number; open: boolean; st: string }) | undefined; let s = 0;
+    if (q.grab) return q.grab.m * 900 + q.player.hearts * 10; const p = q.player; const b = q.ents.find(e => 'hp' in e && 'open' in e && 'hp' in e && !(e instanceof Marko && !e.duel)) as (Ent & { hp: number; open: boolean; st: string }) | undefined; let s = 0;
     s -= Math.max(0, h0 - p.hearts) * 4000; if (p.state === 'dead') s -= 1e5;
     if (b) { s -= b.hp * 1500; const dx = Math.abs(p.cx - b.cx); const mid = q.camLock! + 192;
       const paw = q.ents.find(e => e instanceof Paw && !e.cat && e.st === 'rest') as Paw | undefined;
-      if (b.y < q.H * 16 - 48 - 100) { // Adam up on a ledge
+      if ((b as Ent & { sprite?: string }).sprite === 'adam') { // Adam up on a ledge
         if (paw) { s -= p.ride === paw || p.feet < paw.y ? dx * 0.8 + Math.max(0, p.feet - (b.y - 6)) : Math.abs(p.cx - paw.cx) + 200; } else s -= Math.abs(p.cx - (b.cx < mid ? b.cx + 110 : b.cx - 110)) * 0.5; }
-      else if (b.open) { s -= dx * 1.5; if (p.feet > b.y + b.h * 0.5) s -= 20; } else s -= Math.max(0, 110 - dx) * 0.8 + Math.abs(p.cx - mid) * 0.12; }
+      else if (b.open) { const bb = b.box; s -= Math.abs(p.cx - bb.x - bb.w / 2) * 1.5; if (p.feet > bb.y + bb.h * 0.5) s -= 20; } else s -= Math.max(0, 110 - dx) * 0.8 + Math.abs(p.cx - mid) * 0.12; }
     else if (p.gold > 0) s += 50; else { const g = q.ents.filter(e => 'ready' in e); if (g.length) s -= Math.min(...g.map(e => Math.abs(e.cx - p.cx) + ((e as Ent & { ready: boolean }).ready ? 0 : 60))); }
     return s;
   };
@@ -88,13 +92,15 @@ export function fight(w: World, bits: number[], done: (w: World) => boolean, max
 
 export function solve(level: string, o: SolveOpts = {}): Route {
   const max = o.maxNodes ?? 60000, limit = o.seconds ?? Number(process.env.SECS ?? 12); let w = World.make(BY_ID[level], { headless: true, skipDialog: true, ...o.world });
-  (w as World & { timed?: boolean }).timed = level === 'lagspike' || level === 'catdog' || level === 'depths';
+  (w as World & { timed?: boolean }).timed = level === 'lagspike' || level === 'catdog' || level === 'depths' || ['tower', 'nightshift', 'fender', 'lunch', 'mainevent', 'groupchat'].includes(level);
   const bits: number[] = []; const reached: string[] = []; let todo = targets(w); const golds: number[] = []; let lastG = 0;
   // visit in the order the level presents them: by path distance from the start
   const d0 = field(w, Math.floor(w.player.cx / 16), Math.floor(w.player.cy / 16));
   // field() is measured from the start here, so pipes are followed backwards; fall back to x for those
   const ord = (t: Target) => { const v = d0[Math.floor(t.y / 16) * w.W + Math.floor(t.x / 16)]; return v < 1e5 ? v : 1e5 + t.x; };
   const hasPipes = w.ents.some(e => e instanceof Pipe && e.dest); todo.sort((a, b) => hasPipes ? a.x - b.x : ord(a) - ord(b));
+  // ingredients go on in ticket order
+  for (const n of new Set(todo.map(t => /^order(\d+)/.exec(t.name)?.[1]).filter(Boolean))) { const at = todo.flatMap((t, i) => t.name.startsWith(`order${n}-`) ? [i] : []); const its = at.map(i => todo[i]).sort((a, b) => a.name < b.name ? -1 : 1); at.forEach((i, k) => { todo[i] = its[k]; }); }
   /** Reached, on solid ground, and not about to be hit: otherwise the next leg could start from a hopeless spot. */
   const safe = (q: World) => { if (q.completeT >= 0) return true; const p = q.player; if (!p.onGround || p.ride || p.state !== 'play') return false; const c = deepClone(q), h = p.hearts; for (let i = 0; i < 40; i++) c.step(0); return c.player.hearts === h; };
   const fin = (ok: boolean, failed?: string): Route => ({ level, bits, ok, reached, failed, golds, time: w.time });

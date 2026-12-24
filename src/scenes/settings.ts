@@ -14,7 +14,7 @@ export class SettingsScene implements Scene {
   private bar(n: number) { return '\x01'.repeat(0) + '|'.repeat(n) + '.'.repeat(10 - n) + ' ' + n; }
   build(keep = 0) {
     const app = this.app, s = app.save.settings; const sv = () => app.saveSettings(); void this.startTab;
-    const tog = (label: string, k: 'reducedFlash' | 'showTimer' | 'alwaysRun' | 'infiniteLives' | 'extraHearts' | 'infiniteJumps', hint = ''): Item => ({ label, value: () => s[k] ? 'ON' : 'OFF', side: () => { s[k] = !s[k]; sv(); }, hint });
+    const tog = (label: string, k: 'reducedFlash' | 'showTimer' | 'alwaysRun' | 'infiniteLives' | 'extraHearts' | 'infiniteJumps' | 'holdGrab', hint = ''): Item => ({ label, value: () => s[k] ? 'ON' : 'OFF', side: () => { s[k] = !s[k]; sv(); }, hint });
     const vol = (label: string, k: 'master' | 'music' | 'sfx' | 'voice', hint = ''): Item => ({ label, value: () => this.bar(s[k]), side: d => { s[k] = Math.max(0, Math.min(10, s[k] + d)); sv(); if (k === 'sfx') app.audio.sfx('roll'); if (k === 'voice' && d) app.audio.voice('short'); }, hint });
     let items: Item[] = [];
     if (this.tab === 0) {
@@ -27,7 +27,8 @@ export class SettingsScene implements Scene {
       tog('Reduced flashing', 'reducedFlash', 'Removes lightning flashes'), tog('Show timer', 'showTimer')];
     else items = [
       tog('Infinite lives', 'infiniteLives', 'You never run out'), tog('Extra hearts', 'extraHearts', 'Two more hearts, from the next life or level'),
-      { label: 'Game speed', value: () => s.speed + '%', side: d => { s.speed = Math.max(70, Math.min(100, s.speed + d * 5)); sv(); }, hint: 'Slows the whole game down' }, tog('Infinite jumps', 'infiniteJumps', 'Jump again in midair, as often as you like')];
+      { label: 'Game speed', value: () => s.speed + '%', side: d => { s.speed = Math.max(70, Math.min(100, s.speed + d * 5)); sv(); }, hint: 'Slows the whole game down' }, tog('Infinite jumps', 'infiniteJumps', 'Jump again in midair, as often as you like'),
+      tog('Hold to break free', 'holdGrab', 'Hold jump in a grapple instead of tapping it')];
     items.push({ label: 'Back', ok: () => this.close() });
     this.menu = new Menu(items, 62, 48, 260, 11, 12); this.menu.sel = Math.min(keep, items.length - 1);
   }

@@ -6,12 +6,13 @@ import { STORY } from '../config/story';
 import { Player } from './player';
 import { TI, overlap, type Ent, type EntDef, type LevelDef, type Line, type PrizeKind, type WorldEvent } from './types';
 import { Bill, HoseItem, Shot, Bubble } from './ents';
+import { Billboard } from './gimmicks';
 import { spawnEntity } from './spawn';
 import { wake } from './clone';
 
 export interface WorldOpts {
   sprite?: string; hearts?: number; hose?: HoseId | null; reserve?: HoseId | null; checkpoint?: number; capps?: boolean[]; billTaken?: boolean;
-  headless?: boolean; skipDialog?: boolean; /** The boss already gave the speech this visit. */ seenSpeech?: boolean; god?: boolean; infiniteJumps?: boolean; permaGold?: boolean; noBills?: boolean; gift?: boolean; time?: number; seed?: number;
+  headless?: boolean; skipDialog?: boolean; /** The boss already gave the speech this visit. */ seenSpeech?: boolean; god?: boolean; infiniteJumps?: boolean; permaGold?: boolean; /** A guaranteed $5 bill waits at the start. */ startBill?: boolean; holdGrab?: boolean; /** The short scene before the bridge Marko was already seen. */ seenCut?: boolean; noBills?: boolean; gift?: boolean; time?: number; seed?: number;
 }
 export interface Prize { kind: PrizeKind; n: number; state: 'full' | 'out' | 'used'; t: number; bump: number }
 export interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; c: string; s: number; g: number }
@@ -75,6 +76,13 @@ export class World {
   capps: boolean[]; billDropped = false; checkpoint = -1; secrets = 0; revealed: number[] = []; fakeSeen = 0;
   completeT = -1; bonus = 0; flash = 0; tideY = 1e9; beatOn = 0; gateFlash = 0; golds = 0; stats = { hits: 0, kills: 0 };
   slowDark = 0;
+  /** Arenas: camera height, how deep a fall may go, and which track plays. */
+  lockY: number | null = null; killY: number | null = null; bossMusic = 'boss';
+  /** Held in a grapple: progress 0..1 and time left. */
+  grab: { m: number; t: number } | null = null; taps = 0;
+  crowd = 0; combo = 0; freed: number[] = [];
+  /** A short exchange that stops the action. Bubbles over whoever is talking. */
+  cut: { lines: { at: Ent | null; text: string; dur: number }[]; i: number; t: number } | null = null;
 
   constructor(public def: LevelDef & { __shared?: boolean }, public grid: Grid, public opts: WorldOpts = {}) {
     this.W = grid.W; this.H = grid.H; this.tiles = grid.tiles.slice(); this.rng = opts.seed ?? 12345;
@@ -91,6 +99,8 @@ export class World {
       if (s.def.t === 'checkpoint') { cp++; if (e) cps.push(e); }
       if (e) this.ents.push(e);
     }
+    for (const s of def.signs ?? []) { let ty = this.H; while (ty > 0 && this.solid(s.x, ty - 1)) ty--; this.ents.push(new Billboard(s.x * TILE + 8, ty * TILE, s.text)); }
+    if (opts.startBill && !(opts.checkpoint! >= 0)) this.ents.push(new Bill((grid.start[0] + 5) * TILE, (grid.start[1] + 1) * TILE - 4, true, true));
     this.sortEnts();
     const at = opts.checkpoint ?? -1;
     this.checkpoint = at;
@@ -208,6 +218,12 @@ export class World {
     for (let tx = a; tx <= b; tx++) if (!this.solid(tx, ty) || this.tile(tx, ty - 1) === TI.SPIKES) return;
     p.safeX = p.x; p.safeY = p.y;
   }
+  /** The floor under the last safe spot can be gone (Zein buys it). Move to the nearest ground that is still there. */
+  private solidSafe(p: Player) {
+    const ty = Math.floor((p.safeY + p.h + 1) / TILE), ok = (x: number) => this.solid(Math.floor(x / TILE), ty) && this.solid(Math.floor((x + p.w - 1) / TILE), ty) && !this.boxSolid(x, p.safeY, p.w, p.h);
+    const l = this.bounds?.l ?? 0, r = (this.bounds?.r ?? this.W * TILE) - p.w; if (ok(p.safeX)) return;
+    for (let d = 8; d < 400; d += 8) for (const x of [p.safeX - d, p.safeX + d]) if (x > l + 4 && x < r - 4 && ok(x)) { p.safeX = x; return; }
+  }
   countShots() { let n = 0; for (const e of this.ents) if (e instanceof Shot && !e.dead) n++; return n; }
   spawnShot(x: number, y: number, dir: number) { this.add(new Shot(x, y, dir)); }
 
@@ -238,7 +254,7 @@ export class World {
     const p = this.player; const maxX = this.W * TILE - VIEW_W, maxY = this.H * TILE - VIEW_H;
     const x = this.camLock ?? p.cx + this.cam.look - VIEW_W / 2;
     let y = this.cam.y; const sy = p.cy - y;
-    if (this.camLock !== null) y = maxY; else if (sy < 84) y = p.cy - 84; else if (sy > 138) y = p.cy - 138;
+    if (this.camLock !== null) y = this.lockY ?? maxY; else if (sy < 84) y = p.cy - 84; else if (sy > 138) y = p.cy - 138;
     return [Math.max(0, Math.min(maxX, x)), Math.max(0, Math.min(maxY, y))];
   }
   snapCamera() { this.cam.look = this.player.face * 36; this.cam.y = this.player.cy - 130; const [x, y] = this.camTarget(); this.cam.x = x; this.cam.y = y; }
@@ -275,9 +291,14 @@ export class World {
       else if (pressed & (BIT.jump | BIT.attack)) { if (d.t * 60 < d.lines[d.i].text.length) d.t = 99; else if (++d.i >= d.lines.length) this.dialog = null; else { d.t = 0; this.sfx('move'); } }
       return;
     }
+    if (this.cut) {
+      const c = this.cut; c.t += DT; this.moveCamera(); this.player.animT += DT; for (const l of c.lines) if (l.at) l.at.t += DT;
+      if (pressed & (BIT.swap | BIT.jump | BIT.attack)) this.cut = null; else if (c.t >= c.lines[c.i].dur) { c.t = 0; if (++c.i >= c.lines.length) this.cut = null; }
+      return;
+    }
     if (this.hitPause > 0) { this.hitPause--; this.acc |= pressed; return; }
     pressed |= this.acc; this.acc = 0;
-    this.frame++;
+    this.frame++; this.taps = pressed;
     if (this.completeT < 0) this.time += DT;
     this.updateTide();
     if (this.def.beat) {
@@ -302,9 +323,10 @@ export class World {
       const pr = this.prizes[k]; if (pr.bump > 0) pr.bump -= DT;
       if (pr.state === 'out' && (pr.t += DT) >= RULES.hoseRefill) { pr.state = 'full'; this.tiles[k] = TI.PRIZE; }
     }
-    if (p.state === 'play' && p.y > this.H * TILE + 8) {
+    if (this.def.crowd) { if (p.onGround) { this.combo = 0; this.crowd = Math.max(0, this.crowd - 0.35 * DT); } }
+    if (p.state === 'play' && (p.y > this.H * TILE + 8 || this.killY !== null && p.y > this.killY || this.def.climb && p.y > p.safeY + 190 && this.floorBelow(p.cx, p.y) >= this.H * TILE)) {
       p.hurt(this, 0, true);
-      if (p.state === 'play') { p.x = p.safeX; p.y = p.safeY; p.vx = p.vy = 0; p.ride = null; p.rope = null; p.onGround = true; this.snapCamera(); }
+      if (p.state === 'play') { this.solidSafe(p); p.x = p.safeX; p.y = p.safeY; p.vx = p.vy = 0; p.ride = null; p.rope = null; p.onGround = true; this.snapCamera(); }
     }
     if (this.completeT >= 0) { this.completeT += DT; this.confetti(); if (this.completeT > 2.6 && this.completeT < 2.7) { this.completeT = 100; this.emit({ t: 'complete', bonus: this.bonus }); } }
     this.moveCamera();
@@ -349,13 +371,22 @@ export class World {
       const r = e.stomp(this);
       if (r !== 'hurt') { this.bounce(e); return; }
     } else if (above && p.vy <= 0 && p.feet < b.y + b.h * 0.5) return;
+    if (e.bump(this)) return;
     p.hurt(this, e.cx);
   }
   bounce(e: Ent) {
     const p = this.player; const high = !!(this.prevBits & BIT.jump);
     p.vy = -(high ? P.stompBounceHigh : P.stompBounce); p.jumping = false; p.jetReady = true; p.hoverLeft = P.hoverTime; p.squash = 0.2; p.ride = null; p.onGround = false; p.launch = 0.1; p.inv = Math.max(p.inv, 0.12);
-    this.pause(4); this.shake(1, 0.08); this.sfx('stomp'); this.burst(e.cx, e.box.y, ['#ffd84a', '#ffffff'], 8, 120);
+    this.pause(4); this.shake(1, 0.08); this.sfx('stomp'); if (this.def.crowd) this.cheer(++this.combo); this.burst(e.box.x + e.box.w / 2, e.box.y, ['#ffd84a', '#ffffff'], 8, 120);
   }
+  /** Main Event: each stomp in a row without landing is worth more. A full meter drops something nice. */
+  private cheer(n: number) {
+    this.crowd += n; if (n > 1) { this.popup(`x${n}`, this.player.cx, this.player.y - 16, '#ffd84a'); this.sfx('cheer', 0.6); }
+    if (this.crowd < RULES.crowdFull) return;
+    this.crowd = 0; this.sfx('cheer'); this.popup('THE CROWD GOES WILD!', this.player.cx, this.player.y - 28, '#ffd84a'); this.add(new HoseItem('heart', this.player.cx + this.player.face * 24, Math.max(this.cam.y + 40, this.player.y - 70), -1));
+  }
+  /** Ends a fight: camera and walls let go, the way forward opens. */
+  openArena(ax: number) { this.boss = null; this.camLock = null; this.lockY = null; this.killY = null; this.grab = null; this.bounds = { l: ax, r: this.W * TILE }; }
   finish(bonus: number) {
     if (this.completeT >= 0) return;
     this.completeT = 0; this.bonus = bonus; const p = this.player; p.state = 'goal'; p.anim = 'cheer'; p.gold = 0; p.rope = null; p.vx = 0;
