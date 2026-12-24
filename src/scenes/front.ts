@@ -30,7 +30,7 @@ export class CardScene implements Scene {
     const [a, b] = STORY.card.split(/(?<=Club,) /); const lines = b ? [a, ...wrapText(b, 210)] : wrapText(STORY.card, 240); lines.forEach((l, i) => drawText(c, l, 192, 62 + i * 13, { align: 'center', color: '#3b2f44', shadow: null }));
     // two rows: the tall ones stand at the back on a snow bank
     const row = (cast: [string, number][], y: number) => { for (const [id, x] of cast) drawChar(c, id, Math.floor(this.t / 2 + x) % 3 === 0 ? 'cheer' : 'idle', this.t + x, x, y, {}, 3); };
-    row([['eric', 84], ['adam', 134], ['arsh', 216], ['marko', 176], ['zein', 290], ['julian', 252]], 156); rect(c, '#dfe6f4', 51, 156, 282, 18); rect(c, '#c3cee4', 51, 157, 282, 1); for (let x = 51; x < 333; x += 7) rect(c, '#dfe6f4', x, 155, 4, 1);
+    row([['eric', 84], ['adam', 134], ['arsh', 216], ['marko', 176], ['zein', 301], ['julian', 252]], 156); rect(c, '#dfe6f4', 51, 156, 282, 18); rect(c, '#c3cee4', 51, 157, 282, 1); for (let x = 51; x < 333; x += 7) rect(c, '#dfe6f4', x, 155, 4, 1);
     row([['moe', 104], ['rooch', 148], ['hammoudi', 184], ['violet', 212], ['youssef', 250]], 180);
     if (this.t > 1 && Math.floor(this.t * 1.6) % 2) drawText(c, 'Press any key', 192, 200, { align: 'center', color: '#c9d4f2' });
   }

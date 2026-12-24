@@ -158,7 +158,7 @@ export class ShopHold extends Ent {
     }
     if (this.left <= 0) { this.ended = 0.01; w.boss = null; w.sfx('bossdown'); w.sfx('switch'); w.emit({ t: 'bossdown' }); w.emit({ t: 'voice', id: 'full' }); w.popup(STORY.holdDone, this.ax + 192, this.floor - 96, '#ffd84a'); w.player.inv = 1; for (const e of live) { e.dead = true; w.burst(e.cx, e.cy, ['#c9b6fa', '#ffffff'], 12, 140); } }
   }
-  draw(w: World, c: C) { const X = Math.round(this.ax + 192 - w.cam.x), Y = Math.round(this.floor - 112 - w.cam.y); const cl = this.ended > 0; rect(c, DARK, X - 31, Y, 62, 17); rect(c, cl ? '#a8203a' : '#2f8a5a', X - 30, Y + 1, 60, 15); drawText(c, cl ? 'CLOSED' : 'OPEN', X, Y + 5, { align: 'center', bold: true }); rect(c, DARK, X - 20, Y - 8, 1, 8); rect(c, DARK, X + 20, Y - 8, 1, 8); }
+  draw(w: World, c: C) { const X = Math.round(this.ax + 346 - w.cam.x), Y = Math.round(this.floor - 112 - w.cam.y); const cl = this.ended > 0; rect(c, DARK, X - 31, Y, 62, 17); rect(c, cl ? '#a8203a' : '#2f8a5a', X - 30, Y + 1, 60, 15); drawText(c, cl ? 'CLOSED' : 'OPEN', X, Y + 5, { align: 'center', bold: true }); rect(c, DARK, X - 20, Y - 8, 1, 8); rect(c, DARK, X + 20, Y - 8, 1, 8); }
 }
 
 // ---------------------------------------------------------------- The Group Chat: Marko again

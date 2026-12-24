@@ -2,7 +2,7 @@ import type { LevelDef } from '../game/types';
 import { M } from './map';
 /** Howling Woods. Signature idea: low gravity in the moonlight, normal gravity under the trees. */
 export const woods: LevelDef = {
-  id: 'woods', theme: 'moon', height: 22, music: 'woods',
+  id: 'woods', theme: 'moon', height: 22, signs: [{ x: 32, text: 'SOLD' }], music: 'woods',
   chunks: [
     { name: 'Into the trees', tip: 'moon', rows: M(`
       .....................

@@ -97,7 +97,7 @@ const L: Record<string, [Paint, Paint, Paint]> = {
   chat: [
     (c, r) => { for (let i = 0; i < 9; i++) { const x = 40 + (i % 3) * 170 + r() * 20, y = 18 + i * 22, w = 60 + r() * 70; pxDisc(c, ['#7a3f62', '#4a5290', '#7a6a34', '#33706a', '#4a6e34'][i % 5], x - 12, y + 7, 6); rect(c, '#2b3044', x, y, w, 15); rect(c, '#4a5170', x + 5, y + 4, w - 12, 1); rect(c, '#4a5170', x + 5, y + 9, w * 0.6, 1); } },
     (c) => { for (const x of [0, 256]) { rect(c, '#12141c', x, 0, 26, 260); for (let k = 0; k < 6; k++) { const y = 30 + k * 26; rect(c, ['#8f9bff', '#4fe0d0', '#ffd84a', '#ff6fb0', '#7ed957', '#f0602c'][k], x + 5, y + 1, 16, 14); rect(c, ['#8f9bff', '#4fe0d0', '#ffd84a', '#ff6fb0', '#7ed957', '#f0602c'][k], x + 6, y, 14, 16); } drawText(c, x ? '# snacks' : '# general', x + 34, 34, { color: '#6a7196', shadow: null }); } },
-    (c) => { for (const x of [60, 316]) { rect(c, '#1c1f2b', x, 152, 150, 18); rect(c, '#353a50', x, 152, 150, 1); drawText(c, x < 100 ? 'several people are typing' : '1 message = $1', x + 8, 158, { color: '#6a7196', shadow: null }); } },
+    (c) => { for (const x of [60, 316]) { rect(c, '#1c1f2b', x, 134, 150, 18); rect(c, '#353a50', x, 134, 150, 1); drawText(c, x < 100 ? 'several people are typing' : '1 message = $1', x + 8, 140, { color: '#6a7196', shadow: null }); } },
   ],
 };
 

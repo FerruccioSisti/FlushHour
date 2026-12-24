@@ -2,7 +2,7 @@ import type { LevelDef } from '../game/types';
 import { M } from './map';
 /** Night Shift. Signature idea: vapor. Puffs you can stand on, lifts, and fog you have to spray away. */
 export const nightshift: LevelDef = {
-  id: 'nightshift', theme: 'vape', height: 20, music: 'night', signs: [{ x: 50, text: 'SOLD' }],
+  id: 'nightshift', theme: 'vape', height: 20, music: 'night', signs: [{ x: 61, text: 'SOLD' }],
   defs: { A: { t: 'puff', w: 3 }, B: { t: 'puff', w: 3, phase: 1.1 }, C: { t: 'puff', w: 3, phase: 2.4 }, v: { t: 'goblin' }, e: { t: 'raccoon' }, u: { t: 'thief' } },
   chunks: [
     { name: 'Behind the counter', tip: 'vapor', defs: { H: { t: 'prop', id: 'shelf' }, N: { t: 'prop', id: 'counter' } }, rows: M(`

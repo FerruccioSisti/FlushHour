@@ -9,10 +9,10 @@ test('a whole run from level 1 to the credits unlocks and saves as it goes', asy
   const state = () => game.evaluate(() => { const f = (window as any).__fh, a = f.app; return { scene: Object.keys(f).find(k => f[k] === a.top.constructor) ?? 'overlay', run: JSON.parse(localStorage.getItem('flushhour.run') ?? 'null'), records: a.save.records }; });
   const walk = () => game.evaluate(() => { const { app } = (window as any).__fh; const s = app.top; s.script = null; app.input.script = 2; for (let i = 0; i < 1500 && app.top === s; i++) { app.input.script = i % 50 < 20 ? 2 | 8 : 2; app.step(); } app.input.script = null; });
   for (const l of ORDER) {
-    const boss = ['sockhop', 'catdog', 'jackson', 'tower'].includes(l); const bits = route('level-' + l); await start(l, bits, -1); await run(game, bits.length + (boss ? 0 : 400));
+    const boss = ['sockhop', 'nightshift', 'catdog', 'fender', 'mainevent', 'jackson', 'tower'].includes(l); const bits = route('level-' + l); await start(l, bits, -1); await run(game, bits.length + (boss ? 0 : 400));
     if (boss) { const b = route(`boss-${l}-1`); await start(l, b, 1); const r = await run(game, b.length + (l === LAST ? 500 : 0));
       // once a boss is beaten, simply walking right must finish the level
-      if (l === 'sockhop' || l === 'catdog') { expect(r.boss).toBeNull(); await walk(); } }
+      if (l !== 'jackson' && l !== LAST) { expect(r.boss).toBeNull(); await walk(); } }
     if (l === 'jackson') { await game.evaluate(() => { const { app } = (window as any).__fh; const s = app.top; for (let i = 0; i < 20000 && app.top === s; i++) { app.input.script = i % 20 === 0 ? 8 : 0; app.step(); } app.input.script = null; }); expect((await state()).scene).toBe('PlayScene'); await walk(); }
     const s = await state(); console.log(l, s.scene, 'lives', s.run?.lives, 'rolls', s.run?.rolls, 'unlocked', s.run?.unlocked);
     if (l !== LAST) { expect(s.run.unlocked).toBe(after(l)); expect(s.run.lives).toBeGreaterThanOrEqual(5); expect(['overlay', 'MapScene']).toContain(s.scene); if (l === 'sockhop') await snap(game, 'boss-clear'); }

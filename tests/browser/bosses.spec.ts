@@ -1,5 +1,5 @@
 import { test, expect, route, run, snap, startLevel } from './util';
-const fights: [string, string, number, string][] = [['boss-sockhop-1', 'sockhop', 1, 'julian'], ['boss-catdog-1', 'catdog', 1, 'adam'], ['boss-jackson-1', 'jackson', 1, 'stand'], ['boss-tower-1', 'tower', 1, 'zein']];
+const fights: [string, string, number, string][] = [['boss-sockhop-1', 'sockhop', 1, 'julian'], ['boss-catdog-1', 'catdog', 1, 'adam'], ['boss-jackson-1', 'jackson', 1, 'stand'], ['boss-nightshift-1', 'nightshift', 1, 'closing'], ['boss-fender-1', 'fender', 1, 'eric'], ['boss-mainevent-1', 'mainevent', 1, 'arsh'], ['boss-tower-1', 'tower', 1, 'zein']];
 for (const [file, level, cp, name] of fights) test(`fight: ${name}`, async ({ game }) => {
   const bits = route(file); await startLevel(game, level, bits, cp); const n = name === 'zein' ? 8 : 4; const part = Math.floor(bits.length / (n + 1)); let used = 0; let r = { same: true, scene: '' } as Awaited<ReturnType<typeof run>>;
   for (let i = 1; i <= n && r.same; i++) { r = await run(game, part); used += r.i; await snap(game, `boss-${name}-${i}`); expect(r.hearts).toBeGreaterThan(0); }

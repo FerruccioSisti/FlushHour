@@ -2,7 +2,7 @@ import type { LevelDef } from '../game/types';
 import { M } from './map';
 /** Sock Hop. Signature idea: a waxed floor plus tiles that are only solid on the beat. */
 export const sockhop: LevelDef = {
-  id: 'sockhop', theme: 'party', height: 18, music: 'party', beat: 120,
+  id: 'sockhop', theme: 'party', height: 18, signs: [{ x: 70, text: 'SOLD' }], music: 'party', beat: 120,
   chunks: [
     { name: 'Fresh wax', tip: 'slippery', rows: M(`
       ..........................

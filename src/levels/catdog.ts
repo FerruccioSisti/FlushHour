@@ -2,7 +2,7 @@ import type { LevelDef } from '../game/types';
 import { M } from './map';
 /** Catdog Park. Signature idea: lightning that marks the ground before it strikes. */
 export const catdog: LevelDef = {
-  id: 'catdog', theme: 'park', height: 18, music: 'gym', storm: true,
+  id: 'catdog', theme: 'park', height: 18, signs: [{ x: 26, text: 'THIS PARK HAS BEEN BOUGHT' }], music: 'gym', storm: true,
   defs: { y: { t: 'lightning', period: 3.2, phase: 1.6 }, u: { t: 'lightning', period: 3.2, phase: 0.8 } },
   chunks: [
     { name: 'Storm warning', tip: 'lightning', rows: M(`

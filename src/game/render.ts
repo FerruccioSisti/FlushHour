@@ -31,6 +31,7 @@ export function renderWorld(c: C, w: World, o: RenderOpts) {
     const X = tx * TILE - cx, Y = ty * TILE - cy;
     drawOne(c, w, t, tx, ty, X, Y, g);
   }
+  if (PITS.has(theme)) pits(c, w, x0, cx, cy);
   if (w.def.dark) reflections(c, w, x0, y0, cx, cy);
 
   if (o.ghost) drawChar(c, o.sprite ?? 'hammoudi', 'run', w.time, o.ghost.x - cx, o.ghost.y - cy, { flip: o.ghost.face < 0, variant: 'ghost', alpha: 0.35 });
@@ -115,6 +116,13 @@ function reflections(c: C, w: World, x0: number, y0: number, cx: number, cy: num
     const X = tx * 16 - cx, Y = ty * 16 - cy; for (let k = 0; k < 11; k++) { const sy = Y - 1 - k * 3; if (sy < 0 || Y + 4 + k >= VIEW_H) break; const j = Math.round(Math.sin(k * 0.9 + w.frame * 0.06)); c.drawImage(src, Math.max(0, X + j), sy, 16, 1, X, Y + 4 + k, 16, 1); } break;
   }
   c.restore();
+}
+/** Busy backdrops can make a gap look like floor, so gaps fade to black at the bottom. */
+const PITS = new Set(['vault', 'vape', 'crash', 'firehouse', 'arena', 'chat']);
+function pits(c: C, w: World, x0: number, cx: number, cy: number) {
+  const from = Math.max(0, Math.floor((cy + VIEW_H - 72) / TILE)); c.fillStyle = '#07050b';
+  for (let tx = Math.max(0, x0); tx <= x0 + 24 && tx < w.W; tx++) { let open = true; for (let ty = from; ty < w.H && open; ty++) if (w.solid(tx, ty)) open = false; if (!open) continue; for (let k = 0; k < 6; k++) { c.globalAlpha = 0.3 + k * 0.14; c.fillRect(tx * TILE - cx, VIEW_H - 48 + k * 8, TILE, 8); } }
+  c.globalAlpha = 1;
 }
 function weather(c: C, w: World, cx: number) {
   const f = w.frame;

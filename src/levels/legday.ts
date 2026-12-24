@@ -2,7 +2,7 @@ import type { LevelDef } from '../game/types';
 import { M } from './map';
 /** Leg Day. Signature idea: trampolines and barbells that tip. */
 export const legday: LevelDef = {
-  id: 'legday', theme: 'gym', height: 18, music: 'gym',
+  id: 'legday', theme: 'gym', height: 18, signs: [{ x: 60, text: 'SOLD' }], music: 'gym',
   chunks: [
     { name: 'Welcome: walk and run', tip: 'move', rows: M(`
       .......................
