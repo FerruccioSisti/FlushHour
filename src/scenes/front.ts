@@ -131,7 +131,7 @@ export class InternetScene implements Scene {
 
 export class CreditsScene implements Scene {
   t = 0; y = 0; end = 0; constructor(private app: App, private won = false) {}
-  enter() { this.app.audio.music('club'); }
+  enter() { this.app.audio.music('clubboss'); }
   static CAST = ['hammoudi', 'violet', 'rooch', 'youssef', 'moe', 'marko', 'julian', 'eric', 'adam', 'arsh', 'zein'];
   update() { this.t += DT; const i = this.app.input; const fast = i.bits() & 8 || i.mouse.down; const last = this.len(); if (this.y < last) this.y += fast ? 2.2 : 0.55; else { this.end += DT; if (this.end > 2 && i.anyKey) this.app.go(new TitleScene(this.app)); } if (i.menu('back')) this.y = last; }
   pause?: undefined;

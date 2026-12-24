@@ -32,7 +32,7 @@ export class Player {
     if (this.gold > 0 && !w.opts.permaGold) {
       const was = this.gold; this.gold = Math.max(0, this.gold - dt);
       if (this.gold < P.goldWarn && Math.floor(was * 4) !== Math.floor(this.gold * 4)) w.sfx('goldwarn');
-      if (this.gold === 0) { this.inv = Math.max(this.inv, 0.8); w.emit({ t: 'music', id: null }); }
+      if (this.gold === 0) { this.inv = Math.max(this.inv, 0.8); if (!w.def.keepMusic) w.emit({ t: 'music', id: null }); }
     }
     if (this.state === 'pipe') return this.pipeStep(w);
     if (this.state !== 'play') { if (this.state === 'goal' || this.state === 'scene') { this.vx *= 0.8; this.gravity(w, 0); this.moveAll(w); } return; }

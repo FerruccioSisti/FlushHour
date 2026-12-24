@@ -6,7 +6,7 @@ import { M } from './map';
  * If you change a chunk's width between two stands, npm test will tell you when the chain breaks.
  */
 export const jackson: LevelDef = {
-  id: 'jackson', theme: 'jackson', height: 18, music: 'jackson', dark: true,
+  id: 'jackson', theme: 'jackson', height: 18, music: 'jackson', keepMusic: true, dark: true,
   defs: { g: { t: 'goldspot', period: 2 }, A: { t: 'gatearch' }, O: { t: 'fountain' } },
   chunks: [
     { name: 'The gate and the first Golden Hose', tip: 'gold', rows: M(`

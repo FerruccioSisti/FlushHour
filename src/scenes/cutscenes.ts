@@ -115,7 +115,7 @@ export const ending = (freed: boolean[] = []): Script => function* (s) {
   yield* s.fadeIn(); yield* s.walk(h, 134, 110); yield* s.wait(0.3); z.sit = 1; z.anim = 'attack'; const card = s.add('black_card', 172, { y: 152, float: 1, z: 3, scale: 2 }, true); s.sfx('kaching'); yield* s.say(z, T.offer); yield* s.wait(0.3);
   s.stamp = 0.001; while (s.stamp < 0.18) { s.stamp += DT; yield; } s.sfx('sold'); s.sfx('deny'); s.shake = 0.5; let t = 0; while (t < 1.8) { t += DT; s.stamp += DT; yield; } s.stamp = 0;
   card.hidden = true; z.anim = 'hurt'; yield* s.say(z, T.zeinCard); z.anim = 'run'; z.fps = 6; s.sfx('tick'); yield* s.wait(0.7); z.anim = 'idle'; z.fps = 4; const bill = s.add('extra_life', 184, { y: 136, float: 1, z: 3 }, true); s.sfx('item'); yield* s.say(z, T.pockets); h.face = 1; yield* s.wait(0.5);
-  yield* s.say(h, T.join); yield* s.wait(0.3); yield* s.say(z, T.zeinJoin); while (bill.x > 146) { bill.x -= 1; yield; } bill.hidden = true; s.sfx('chime'); s.music('victory'); z.anim = 'cheer'; yield* s.say(z, T.zeinIn);
+  yield* s.say(h, T.join); yield* s.wait(0.3); yield* s.say(z, T.zeinJoin); while (bill.x > 146) { bill.x -= 1; yield; } bill.hidden = true; s.sfx('chime'); s.music('clubboss'); z.anim = 'cheer'; yield* s.say(z, T.zeinIn);
   h.anim = 'idle'; yield* s.walk(h, 288, 110); h.anim = 'attack'; s.sfx('switch'); yield* s.wait(0.3); s.sfx('gate'); cage.float = 1; while (cage.y > -10) { cage.y -= 3; yield; } h.anim = 'idle'; v.anim = 'idle'; yield* s.walk(v, 312, 70);
   h.anim = 'cheer'; v.anim = 'cheer'; yield* s.wait(1); h.anim = 'idle'; v.anim = 'idle'; v.face = -1; yield* s.say(v, T.violet1); yield* s.say(h, T.hammoudi1); yield* s.say(v, T.violet2); yield* s.fadeOut();
   // every bidet flies home, first the ones freed on the way up

@@ -77,7 +77,7 @@ export class World {
   completeT = -1; bonus = 0; flash = 0; tideY = 1e9; beatOn = 0; gateFlash = 0; golds = 0; stats = { hits: 0, kills: 0 };
   slowDark = 0;
   /** Arenas: camera height, how deep a fall may go, and which track plays. */
-  lockY: number | null = null; killY: number | null = null; bossMusic = 'boss';
+  lockY: number | null = null; killY: number | null = null; bossMusic: string;
   /** Held in a grapple: progress 0..1 and time left. */
   grab: { m: number; t: number } | null = null; taps = 0;
   crowd = 0; combo = 0; freed: number[] = [];
@@ -85,7 +85,7 @@ export class World {
   cut: { lines: { at: Ent | null; text: string; dur: number }[]; i: number; t: number } | null = null;
 
   constructor(public def: LevelDef & { __shared?: boolean }, public grid: Grid, public opts: WorldOpts = {}) {
-    this.W = grid.W; this.H = grid.H; this.tiles = grid.tiles.slice(); this.rng = opts.seed ?? 12345;
+    this.bossMusic = def.music; this.W = grid.W; this.H = grid.H; this.tiles = grid.tiles.slice(); this.rng = opts.seed ?? 12345;
     this.time = opts.time ?? 0;
     for (const [i, kind, n] of grid.prizes) this.prizes[i] = { kind, n, state: 'full', t: 0, bump: 0 };
     this.capps = [...(opts.capps ?? [false, false, false])];
@@ -230,7 +230,7 @@ export class World {
   takeHose(kind: 'heart' | HoseId | 'gold') {
     const p = this.player;
     if (kind === 'heart') { if (p.hearts < p.maxHearts) p.hearts++; else p.hearts = p.maxHearts + 1; this.emit({ t: 'voice', id: 'short' }); this.popup('+1 \x01', p.cx, p.y - 8, '#ff6b7a'); }
-    else if (kind === 'gold') { p.gold = P.goldTime; this.golds++; this.emit({ t: 'music', id: 'gold' }); this.emit({ t: 'voice', id: 'short' }); this.popup('GOLDEN!', p.cx, p.y - 8, '#ffd84a'); }
+    else if (kind === 'gold') { p.gold = P.goldTime; this.golds++; if (!this.def.keepMusic) this.emit({ t: 'music', id: 'gold' }); this.emit({ t: 'voice', id: 'short' }); this.popup('GOLDEN!', p.cx, p.y - 8, '#ffd84a'); }
     else { p.give(this, kind); this.popup(STORY.hoseNames[kind], p.cx, p.y - 8, '#ffffff'); }
     this.burst(p.cx, p.cy, ['#aee9ff', '#ffffff', '#4aa8ff'], 14, 110);
   }

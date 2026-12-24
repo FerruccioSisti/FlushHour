@@ -2,7 +2,7 @@ import type { LevelDef } from '../game/types';
 import { up } from './map';
 /** Zein Tower. Signature idea: everything is for sale. Climbs from the lobby to the vault, then Dark Lord Zein. */
 export const tower: LevelDef = {
-  id: 'tower', theme: 'vault', height: 48, music: 'lair', climb: true,
+  id: 'tower', theme: 'vault', height: 48, music: 'zein', keepMusic: true, climb: true,
   signs: [{ x: 7, text: 'I BOUGHT THIS SIGN TOO' }, { x: 94, text: 'SOLD' }],
   defs: { A: { t: 'sale', w: 3 }, B: { t: 'sale', w: 4 }, Q: { t: 'press' }, q: { t: 'press', phase: 1.6 }, C: { t: 'cash', n: 3 }, E: { t: 'cash', n: 5 }, u: { t: 'bags' }, U: { t: 'prop', id: 'shelfbidet' }, W: { t: 'prop', id: 'shelfbidet', text: 'SOLD' } },
   chunks: [

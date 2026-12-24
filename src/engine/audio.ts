@@ -1,17 +1,23 @@
 import { VoiceRules, type VoiceId } from './voice';
-import { TRACKS, type ChipId, type ClubId, type TrackId } from './music';
+import { TRACKS, type ChipId, type SongId, type TrackId } from './music';
 import songs from '../../expansion/audio/music.json';
 import clubUrl from '../../expansion/audio/club_theme.mp3?inline';
 import clubBossUrl from '../../expansion/audio/club_theme_boss.mp3?inline';
+import moeUrl from '../../expansion/audio/moe_theme.mp3?inline';
+import markoUrl from '../../expansion/audio/marko_theme.mp3?inline';
+import adamUrl from '../../expansion/audio/adam_theme.mp3?inline';
+import jacksonUrl from '../../expansion/audio/jackson_theme.mp3?inline';
+import zeinUrl from '../../expansion/audio/zein_theme.mp3?inline';
 import shortUrl from '../../assets/audio/voice_short.mp3?inline';
 import fullUrl from '../../assets/audio/voice_full.mp3?inline';
 
-/** The group's own song. `chip` stands in only if a browser can't decode the recording. */
-export const SONGS: Record<ClubId, { url: string; loopStart: number; loopEnd: number; chip: ChipId }> = {
-  club: { url: clubUrl, loopStart: songs.tracks.club_theme.loopStart, loopEnd: songs.tracks.club_theme.loopEnd, chip: 'title' },
-  clubboss: { url: clubBossUrl, loopStart: songs.tracks.club_theme_boss.loopStart, loopEnd: songs.tracks.club_theme_boss.loopEnd, chip: 'final' },
+/** The group's own songs. `chip` stands in only if a browser can't decode the recording. */
+const song = (url: string, file: keyof typeof songs.tracks, chip: ChipId) => ({ url, loopStart: songs.tracks[file].loopStart, loopEnd: songs.tracks[file].loopEnd, chip });
+export const SONGS: Record<SongId, { url: string; loopStart: number; loopEnd: number; chip: ChipId }> = {
+  club: song(clubUrl, 'club_theme', 'title'), clubboss: song(clubBossUrl, 'club_theme_boss', 'victory'), moe: song(moeUrl, 'moe_theme', 'map'), marko: song(markoUrl, 'marko_theme', 'party'),
+  adam: song(adamUrl, 'adam_theme', 'gym'), jackson: song(jacksonUrl, 'jackson_theme', 'woods'), zein: song(zeinUrl, 'zein_theme', 'lair'),
 };
-const isSong = (id: TrackId | null): id is ClubId => id === 'club' || id === 'clubboss';
+const isSong = (id: TrackId | null): id is SongId => id !== null && id in SONGS;
 const bytes = (url: string) => { const bin = atob(url.slice(url.indexOf(',') + 1)); const buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i); return buf.buffer; };
 type Wave = OscillatorType | 'noise';
 interface Tone { w: Wave; f: number; to?: number; d: number; v?: number; at?: number; seq?: number[]; lp?: number }
@@ -89,7 +95,7 @@ class AudioEngine {
   private voiceSrc: AudioBufferSourceNode | null = null;
   readonly rules = new VoiceRules({ short: 1, full: 6 });
   private vol = { master: 0.8, music: 0.6, sfx: 0.8, voice: 1 };
-  private songs: Partial<Record<ClubId, AudioBuffer | null>> = {}; private songSrc: AudioBufferSourceNode | null = null; private songG!: GainNode;
+  private songs: Partial<Record<SongId, AudioBuffer | null>> = {}; private songSrc: AudioBufferSourceNode | null = null; private songG!: GainNode;
   private track: TrackId | null = null;
   private wanted: TrackId | null = null;
   private step = 0; private nextT = 0; private timer = 0;
@@ -112,7 +118,7 @@ class AudioEngine {
       for (const [id, url] of [['short', shortUrl], ['full', fullUrl]] as [VoiceId, string][]) {
         ctx.decodeAudioData(bytes(url)).then(b => { this.voices[id] = b; this.rules.setLength(id, b.duration); this.status.voicesLoaded++; }, e => console.error('voice clip failed to decode', e));
       }
-      for (const id of ['club', 'clubboss'] as ClubId[]) ctx.decodeAudioData(bytes(SONGS[id].url)).then(b => { this.songs[id] = b; this.status.songsLoaded++; if (this.track === id) this.playSong(id); }, e => { this.songs[id] = null; console.error('song failed to decode', e); });
+      for (const id of Object.keys(SONGS) as SongId[]) ctx.decodeAudioData(bytes(SONGS[id].url)).then(b => { this.songs[id] = b; this.status.songsLoaded++; if (this.track === id) this.playSong(id); }, e => { this.songs[id] = null; console.error('song failed to decode', e); });
       this.timer = window.setInterval(() => this.pump(), 40);
       if (this.wanted) { const w = this.wanted; this.wanted = null; this.music(w); }
     } catch (e) { console.warn('audio unavailable', e); this.ctx = null; }
@@ -178,7 +184,7 @@ class AudioEngine {
     this.track = id; this.step = 0; this.nextT = this.ctx.currentTime + 0.06;
   }
   /** Loops between the supplied loop points, sample-exact, with no gap. */
-  private playSong(id: ClubId) {
+  private playSong(id: SongId) {
     const b = this.songs[id]; if (!b || this.songSrc) return;
     const s = this.songSrc = this.ctx!.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = SONGS[id].loopStart; s.loopEnd = SONGS[id].loopEnd; s.connect(this.songG); s.start(0, SONGS[id].loopStart);
   }

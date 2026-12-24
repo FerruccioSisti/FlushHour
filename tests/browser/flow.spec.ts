@@ -1,9 +1,11 @@
 import { test, expect, run, snap, FILE } from './util';
 import type { Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 const step = (p: Page, n: number) => p.evaluate(n => { for (let i = 0; i < n; i++) (window as any).__fh.app.step(); }, n);
 const info = (p: Page) => p.evaluate(() => { const f = (window as any).__fh, a = f.app, s = a.top; return { scene: Object.keys(f).find(k => f[k] === s.constructor) ?? 'overlay', n: a.scenes.length, run: a.save.run && JSON.parse(JSON.stringify(a.save.run)), settings: a.save.settings, records: a.save.records, world: s.world ? { x: s.world.player.cx, y: s.world.player.feet, vy: s.world.player.vy, ground: s.world.player.onGround, frame: s.world.frame } : null }; });
 const key = async (p: Page, k: string) => { await p.keyboard.down(k); await p.waitForTimeout(50); await p.keyboard.up(k); await p.waitForTimeout(50); };
 const leaveCard = async (p: Page) => { await p.waitForFunction(() => (window as any).__fh.app.top.t > 1.05); await key(p, 'Space'); };
+const songsReady = async (p: Page) => { await leaveCard(p); await p.waitForFunction(() => (window as any).__fh.app.audio.status.songsLoaded === 7, null, { timeout: 20000 }); };
 /** Fresh run, straight into a level. */
 const playRun = (p: Page, level = 'legday') => p.evaluate(level => { const { app, PlayScene, newRun, ORDER, place } = (window as any).__fh; app.save.run = { ...newRun(), rolls: 12, unlocked: level, cleared: Object.fromEntries(ORDER.slice(0, place(level) - 1).map((l: string) => [l, true])), seenIntro: true }; app.save.saveRun(); app.go(new PlayScene(app, level, 'run')); }, level);
 
@@ -36,7 +38,7 @@ test('rebind jump from the pause menu mid-level: works at once and after a reloa
   expect(await jumps('Space')).toBe(false); expect(await jumps('KeyU')).toBe(true); await game.reload(); await game.waitForFunction(() => (window as any).__fh); await playRun(game); await game.waitForTimeout(200); expect(await jumps('Space')).toBe(false); expect(await jumps('KeyU')).toBe(true);
 });
 test('art and sound load from file://, and the voice line plays', async ({ game }) => {
-  await leaveCard(game); await game.waitForFunction(() => (window as any).__fh.app.audio.status.voicesLoaded === 2, null, { timeout: 5000 }); const r = await game.evaluate(async () => { const a = (window as any).__fh.app.audio; a.voice('full'); a.voice('short'); const ids = ['title', 'map', 'gym', 'shore', 'party', 'pipes', 'school', 'woods', 'server', 'jackson', 'boss', 'final', 'gold', 'victory', 'lair', 'night', 'lunch', 'arena', 'club', 'clubboss']; for (const t of ids) { a.music(t); await new Promise(r => setTimeout(r, 90)); } return { state: a.ctx.state, plays: a.status.voicePlays, track: a.currentTrack }; });
+  await leaveCard(game); await game.waitForFunction(() => (window as any).__fh.app.audio.status.voicesLoaded === 2, null, { timeout: 5000 }); const r = await game.evaluate(async () => { const a = (window as any).__fh.app.audio; a.voice('full'); a.voice('short'); const ids = ['title', 'map', 'gym', 'party', 'pipes', 'woods', 'server', 'boss', 'gold', 'victory', 'lair', 'night', 'lunch', 'arena', 'club', 'clubboss', 'moe', 'marko', 'adam', 'jackson', 'zein']; for (const t of ids) { a.music(t); await new Promise(r => setTimeout(r, 90)); } return { state: a.ctx.state, plays: a.status.voicePlays, track: a.currentTrack }; });
   expect(r.state).toBe('running'); expect(r.plays).toEqual({ short: 0, full: 1 });
 });
 test('checkpoint autosave survives closing the tab; losing focus pauses', async ({ game }) => {
@@ -54,18 +56,23 @@ test('a step and a draw fit easily inside a 240 Hz frame, and speed does not dep
   console.log('ms per frame', r.out.map(x => x.toFixed(2)).join(' '), 'sim Hz', r.hz.toFixed(1)); for (const x of r.out) expect(x).toBeLessThan(4.2); expect(r.hz).toBeGreaterThan(57); expect(r.hz).toBeLessThan(63);
 });
 
-test('both club songs loop twice with no gap or click at the loop point', async ({ game }) => {
-  await leaveCard(game); await game.waitForFunction(() => (window as any).__fh.app.audio.status.songsLoaded === 2, null, { timeout: 15000 });
-  const r = await game.evaluate(async () => {
-    const a = (window as any).__fh.app.audio; a.music('club'); const live = { loop: a.songSrc.loop, s: a.songSrc.loopStart, e: a.songSrc.loopEnd }; const out: any[] = [];
-    for (const [id, s, e] of [['club', 0.5, 62.2959], ['clubboss', 0.5, 44.1364]] as [string, number, number][]) {
+const LOOPS = JSON.parse(readFileSync('expansion/audio/music.json', 'utf8')).tracks as Record<string, { loopStart: number; loopEnd: number }>;
+const SONG_FILES = { club: 'club_theme', clubboss: 'club_theme_boss', moe: 'moe_theme', marko: 'marko_theme', adam: 'adam_theme', jackson: 'jackson_theme', zein: 'zein_theme' };
+test('every song loops twice with no gap or click at the loop point', async ({ game }) => {
+  expect(Object.values(SONG_FILES).sort()).toEqual(Object.keys(LOOPS).sort());
+  await songsReady(game);
+  for (const [id, file] of Object.entries(SONG_FILES)) {
+    const { loopStart, loopEnd } = LOOPS[file];
+    const r = await game.evaluate(async ([id, s, e]) => {
+      const a = (window as any).__fh.app.audio; a.music(id); const live = [a.songSrc.loop, a.songSrc.loopStart, a.songSrc.loopEnd, a.songSrc.buffer === a.songs[id]];
       const b: AudioBuffer = a.songs[id], len = e - s, sr = b.sampleRate; const o = new OfflineAudioContext(1, Math.ceil(sr * (len * 2 + 3)), sr); const n = o.createBufferSource(); n.buffer = b; n.loop = true; n.loopStart = s; n.loopEnd = e; n.connect(o.destination); n.start(0, s); const d = (await o.startRendering()).getChannelData(0);
-      const jump = (from: number, to: number) => { let m = 0; for (let i = Math.floor(from * sr); i < to * sr; i++) m = Math.max(m, Math.abs(d[i] - d[i - 1])); return m; }; const rms = (t: number) => { let q = 0; const w = Math.floor(sr * 0.05); for (let i = 0; i < w; i++) q += d[Math.floor(t * sr) + i] ** 2; return Math.sqrt(q / w); };
-      const usual = jump(1, len - 1); for (const k of [1, 2]) { const seam = len * k; let quiet = 0; for (let i = Math.floor((seam - 0.03) * sr), z = 0; i < (seam + 0.03) * sr; i++) { z = Math.abs(d[i]) < 1e-4 ? z + 1 : 0; quiet = Math.max(quiet, z / sr); } out.push({ id, k, dur: b.duration, seam: jump(seam - 0.004, seam + 0.004), usual, quietMs: quiet * 1000, before: rms(seam - 0.06), after: rms(seam + 0.01) }); }
-    }
-    return { live, out };
-  });
-  console.log(JSON.stringify(r)); expect(r.live).toEqual({ loop: true, s: 0.5, e: 62.2959 }); for (const q of r.out) { expect(q.dur).toBeGreaterThanOrEqual(q.id === 'club' ? 62.2959 : 44.1364); expect(q.seam).toBeLessThanOrEqual(q.usual); expect(q.quietMs).toBeLessThan(12); expect(q.after).toBeGreaterThan(0.005); }
+      const jump = (from: number, to: number) => { let m = 0; for (let i = Math.floor(from * sr); i < to * sr; i++) m = Math.max(m, Math.abs(d[i] - d[i - 1])); return m; };
+      const quiet = (from: number, to: number) => { let q = 0, z = 0; for (let i = Math.floor(from * sr); i < to * sr; i++) { z = Math.abs(d[i]) < 1e-4 ? z + 1 : 0; q = Math.max(q, z / sr * 1000); } return q; };
+      let e2 = 0; for (let i = 0; i < len * sr; i++) e2 += d[i] * d[i];
+      return { id, live, dur: b.duration, ch: b.numberOfChannels, usual: jump(1, len - 1), rms: Math.sqrt(e2 / (len * sr)), seams: [1, 2].map(k => ({ jump: jump(len * k - 0.004, len * k + 0.004), quietMs: quiet(len * k - 0.03, len * k + 0.03) })) };
+    }, [id, loopStart, loopEnd] as const);
+    console.log(JSON.stringify(r)); expect(r.live, id).toEqual([true, loopStart, loopEnd, true]); expect(r.dur, id).toBeGreaterThanOrEqual(loopEnd); expect(r.rms, id).toBeGreaterThan(0.01); for (const q of r.seams) { expect(q.jump, id).toBeLessThanOrEqual(r.usual); expect(q.quietMs, id).toBeLessThan(12); }
+  }
 });
 test('Marko asks his question with both of them on screen', async ({ game }) => {
   await game.evaluate(() => { const f = (window as any).__fh; f.app.go(new f.PlayScene(f.app, 'stretch', 'practice', 1)); f.app.input.script = 2; for (let i = 0; i < 600 && !f.app.top.world.cut; i++) f.app.step(); f.app.input.script = null; for (let i = 0; i < 40; i++) f.app.step(); }); await snap(game, 'mom-1'); expect(await game.evaluate(() => (window as any).__fh.app.top.world.cut.lines[0].text)).toBe('Does your mom know?'); expect(await game.evaluate(() => { const w = (window as any).__fh.app.top.world, m = w.cut.lines[0].at; return m.x > w.cam.x && m.x + m.w < w.cam.x + 384 && w.player.x > w.cam.x; })).toBe(true); await step(game, 70); await snap(game, 'mom-2');

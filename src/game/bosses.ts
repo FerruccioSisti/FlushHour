@@ -23,7 +23,7 @@ export abstract class Boss extends Ent {
   go(s: string) { this.st = s; this.k = 0; }
   bubble(s: string, t = 2.2) { this.line = s; this.talkT = t; }
   warn(w: World, id: SfxId) { w.sfx(id); }
-  protected base(w: World) { this.k += DT; this.flash = Math.max(0, this.flash - DT); this.talkT = Math.max(0, this.talkT - DT); w.boss = { name: this.name, hp: this.hp, max: this.max, color: this.color }; }
+  protected base(w: World) { this.k += DT; this.flash = Math.max(0, this.flash - DT); this.talkT = Math.max(0, this.talkT - DT); if (this.hp > 0) w.boss = { name: this.name, hp: this.hp, max: this.max, color: this.color }; }
   protected abstract onHit(w: World): void;
   protected damage(w: World) { this.hp--; this.chip = 0; this.flash = 0.6; w.sfx('bosshit'); w.shake(4, 0.3); w.pause(6); w.burst(this.cx, this.y + 8, ['#ffd84a', '#ffffff', '#ff5d6c'], 22, 170); this.onHit(w); }
   stomp(w: World) { if (this.open) this.damage(w); else w.popup('*boing*', this.cx, this.y - 6); return 'hit' as const; }

@@ -27,6 +27,8 @@ export interface LevelDef {
   crowd?: boolean;
   /** Billboards and SOLD signs in the background: tile column and text. */
   signs?: { x: number; text: string }[];
+  /** The song keeps playing while golden. */
+  keepMusic?: boolean;
   defs?: Record<string, EntDef>; tide?: { low: number; high: number }; beat?: number; storm?: boolean; dark?: boolean;
 }
 

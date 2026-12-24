@@ -16,7 +16,7 @@ export class Arena extends Ent {
     const start = (music: string) => { if (!this.rematch) { w.bossMusic = music; w.emit({ t: 'music', id: music }); } };
     switch (this.id) {
       case 'julian': { const b = new Julian(ax + 300, floor, ax); if (this.rematch) b.easy(); else w.say(STORY.julianIntro); w.add(b); start('boss'); break; }
-      case 'adam': { const b = new Adam(ax, floor); if (this.rematch) b.easy(); else w.say(STORY.adamIntro); w.add(b); start('boss'); break; }
+      case 'adam': { const b = new Adam(ax, floor); if (this.rematch) b.easy(); else w.say(STORY.adamIntro); w.add(b); start('adam'); break; }
       case 'marko': w.add(new MarkoDuel(ax, floor)); break;
       case 'eric': { const b = new Eric(ax + 300, floor, ax); if (this.rematch) b.easy(); else w.say(STORY.ericIntro); w.add(b); start('boss'); break; }
       case 'arsh': { const b = new Arsh(floor, ax, this.rematch); w.add(b); start('arena'); break; }
@@ -24,7 +24,7 @@ export class Arena extends Ent {
       case 'stand': w.add(new LastStand(ax, floor)); start('jackson'); break;
       case 'zein': {
         const ph = Math.max(0, w.checkpoint - 10); w.killY = floor + 60; w.add(new Crew(ax, floor)); w.add(new Cage(ax + 344, floor - 84)); w.add(new Zein(ax + 290, floor, ax, ph));
-        w.say(ph === 0 ? STORY.zeinIntro : ph === 1 ? STORY.zeinPhase2 : STORY.zeinPhase3); start('clubboss');
+        w.say(ph === 0 ? STORY.zeinIntro : ph === 1 ? STORY.zeinPhase2 : STORY.zeinPhase3); start('zein');
       }
     }
   }

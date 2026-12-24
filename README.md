@@ -32,11 +32,27 @@ Needs Node 22.
 Add `?debug=1` to the address for debug tools: digits jump to levels 1 to 10, Shift + digit to 11 and up, N next checkpoint, G god mode, H hitboxes.
 Feel numbers are in `src/config/tuning.ts`, all names and dialogue in `src/config/story.ts`, levels in `src/levels/`, their order in `src/levels/order.ts`.
 
+## Songs
+
+Seven recorded songs from `expansion/audio` are built into the release file (about 7 MB in total), with loop points in `music.json`. Everything else is synthesized in `src/engine/music.ts`.
+
+| Song | Where it plays |
+| --- | --- |
+| club_theme | Christmas card, title screen, The Group Chat and its rematches |
+| club_theme_boss | The ending once Zein hands over the $5 bill, and the credits |
+| moe_theme | Splash Zone |
+| marko_theme | Stretch Goals, including the tougher Marko duel |
+| adam_theme | Catdog Park and Adam's boss fight |
+| jackson_theme | Jackson Park, its opening scene and the last stand |
+| zein_theme | Zein Tower and the final fight |
+
+If a browser cannot decode a song, a synthesized track plays in its place.
+
 ## What was tested
 
 - A bot using the real game physics finishes all 15 levels with every checkpoint and all 45 iced capps, and beats every boss with 3 hearts and stomps alone. It has perfect timing, so this proves the game can be finished, not that it is easy.
 - Grapples break at 4 taps a second and with the hold option. Lunch Rush orders cannot get stuck. Zein never buys the floor away from under you.
-- In Edge, from the release file: a full run from level 1 to the credits, every boss, losing all 5 lives, rebinding jump mid-level and after a reload, pausing in levels, cutscenes and boss speeches, saving, sound loading, and both versions of the club song looping without a gap or click. Any console error or network request fails the tests.
+- In Edge, from the release file: a full run from level 1 to the credits, every boss, losing all 5 lives, rebinding jump mid-level and after a reload, pausing in levels, cutscenes and boss speeches, saving, sound loading, all seven songs looping without a gap or click, and the right song in every level, boss fight, the ending and the credits, including after losing a life. Any console error or network request fails the tests.
 - In Firefox: it starts, and the five new levels and Zein Tower draw at full speed.
 
 ## Not tested
@@ -50,6 +66,7 @@ Feel numbers are in `src/config/tuning.ts`, all names and dialogue in `src/confi
 - The card has a "MERRY CHRISTMAS" heading, taken from the mockup.
 - Golden mode makes you 12% faster so the Jackson Park hose chain works at normal and golden speed.
 - Large enemies need golden mode; stomping them hurts. Tough Marko takes two stomps and ignores water.
+- Golden Hoses switch to the gold music, except in Jackson Park and Zein Tower, where the level's song keeps playing (`keepMusic` in the level file).
 - Water can slowly damage bosses, as well as stomps.
 - Iced capps count as soon as you grab them. Practice and replays never cost or give lives.
 - The best-time ghost only shows while the timer is on.
