@@ -7,6 +7,7 @@ import { Player } from './player';
 import { TI, overlap, type Ent, type EntDef, type LevelDef, type Line, type PrizeKind, type WorldEvent } from './types';
 import { Bill, HoseItem, Shot, Bubble } from './ents';
 import { spawnEntity } from './spawn';
+import { wake } from './clone';
 
 export interface WorldOpts {
   sprite?: string; hearts?: number; hose?: HoseId | null; reserve?: HoseId | null; checkpoint?: number; capps?: boolean[]; billTaken?: boolean;
@@ -283,7 +284,10 @@ export class World {
       if (on !== this.beatOn) { this.beatOn = on; this.sfx('swap', 0.7); } else if (k === per - 15 || k === per - 30) this.sfx('tick');
     }
     const p = this.player;
-    for (const e of this.ents) { if (!e.awake && (e.always || this.onScreen(e, 40))) e.awake = true; e.dx = 0; e.dy = 0; if (e.awake) e.pre(this); }
+    for (let i = 0; i < this.ents.length; i++) {
+      let e = this.ents[i]; if (!e.awake) { if (e.always) e.awake = true; else if (this.onScreen(e, 40)) e = this.ents[i] = wake(e); else continue; }
+      e.dx = 0; e.dy = 0; e.pre(this);
+    }
     p.step(this, bits, pressed);
     this.tileContacts();
     for (let i = 0; i < this.ents.length; i++) {

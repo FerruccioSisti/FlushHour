@@ -1,3 +1,12 @@
 import type { LevelDef } from '../game/types';
 import { level1 } from './level01';
-export const LEVELS: LevelDef[] = [level1, level1, level1, level1, level1, level1, level1, level1, level1, level1];
+import { level2 } from './level02';
+import { level3 } from './level03';
+import { level4 } from './level04';
+import { level5 } from './level05';
+import { level6 } from './level06';
+import { level7 } from './level07';
+import { level8 } from './level08';
+import { level9 } from './level09';
+import { level10 } from './level10';
+export const LEVELS: LevelDef[] = [level1, level2, level3, level4, level5, level6, level7, level8, level9, level10];

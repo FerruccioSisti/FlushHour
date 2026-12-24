@@ -10,7 +10,7 @@ const JUMP_TIME = 0.4;
 export const P = {
   walk: 85,
   run: 130,
-  goldSpeed: 1.2,
+  goldSpeed: 1.12,
   accel: 620,
   airAccel: 520,
   friction: 780,
@@ -34,7 +34,7 @@ export const P = {
   waterGravity: 0.32,
   waterMaxFall: 75,
   swimV: 165,
-  waterExitV: 290,
+  waterExitV: 312,
   invuln: 1.5,
   goldTime: 10,
   goldWarn: 2,
