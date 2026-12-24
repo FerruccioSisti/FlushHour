@@ -1,8 +1,8 @@
 import type { LevelDef } from '../game/types';
 import { M } from './map';
 /** Headset HQ. A short gauntlet that reuses earlier ideas, then Dark Lord Zein. */
-export const level10: LevelDef = {
-  index: 10, theme: 'lair', height: 18, music: 'lair', beat: 120,
+export const tower: LevelDef = {
+  id: 'tower', theme: 'lair', height: 18, music: 'lair', beat: 120,
   defs: { L: { t: 'laser', on: 1.2, off: 1.9 }, N: { t: 'band', w: 4 }, H: { t: 'rope', len: 5 } },
   chunks: [
     { name: 'Front door', tip: 'hq', rows: M(`
@@ -14,7 +14,7 @@ export const level10: LevelDef = {
       ###########################
       ###########################
       ###########################`) },
-    { name: 'Lobby lag (level 8)', defs: { A: { t: 'lag', w: 3, path: [[0, 0], [5, 0]] } }, rows: M(`
+    { name: 'Lobby lag', defs: { A: { t: 'lag', w: 3, path: [[0, 0], [5, 0]] } }, rows: M(`
       .............................
       ........o..o..o..............
       .............................
@@ -24,7 +24,7 @@ export const level10: LevelDef = {
       ######............###########
       ######............###########
       ######............###########`) },
-    { name: 'Elastic elevator (level 5)', rows: M(`
+    { name: 'Elastic elevator', rows: M(`
       ..................c.......
       ..........................
       ................#####.....
@@ -36,7 +36,7 @@ export const level10: LevelDef = {
       ##########################
       ##########################
       ##########################`) },
-    { name: 'Security system (levels 4 and 8)', tip: 'swap', rows: M(`
+    { name: 'Security system', tip: 'swap', rows: M(`
       ........................###..
       ........................###..
       ........................###..
@@ -54,7 +54,7 @@ export const level10: LevelDef = {
       #############################
       #############################
       #############################`) },
-    { name: 'Break room beats (level 3)', rows: M(`
+    { name: 'Break room beats', rows: M(`
       ..............o..............
       .............c.o.............
       .............................
@@ -65,7 +65,7 @@ export const level10: LevelDef = {
       ####................111..####
       ####.....................####
       ####.....................####`) },
-    { name: 'Vent secret and bats (level 7)', rows: M(`
+    { name: 'Vent secret and bats', rows: M(`
       ############################
       ############################
       ...........b........b.......
@@ -77,7 +77,7 @@ export const level10: LevelDef = {
       ############################
       ############################
       ############################`) },
-    { name: 'Golden shortcut (level 9)', rows: M(`
+    { name: 'Golden shortcut', rows: M(`
       .............................
       ....................ooooo....
       .........................

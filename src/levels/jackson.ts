@@ -5,8 +5,8 @@ import { M } from './map';
  * The stands (g) sit exactly 73 tiles apart: 9.0 s at normal run speed, 8.0 s at golden speed, and gold lasts 10 s.
  * If you change a chunk's width between two stands, npm test will tell you when the chain breaks.
  */
-export const level9: LevelDef = {
-  index: 9, theme: 'jackson', height: 18, music: 'jackson', dark: true,
+export const jackson: LevelDef = {
+  id: 'jackson', theme: 'jackson', height: 18, music: 'jackson', dark: true,
   defs: { g: { t: 'goldspot', period: 2 }, A: { t: 'gatearch' }, O: { t: 'fountain' } },
   chunks: [
     { name: 'The gate and the first Golden Hose', tip: 'gold', rows: M(`

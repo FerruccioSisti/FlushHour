@@ -20,7 +20,7 @@ export interface Chunk {
   moon?: boolean; tip?: string; decor?: string;
 }
 export interface LevelDef {
-  index: number; theme: string; height: number; music: string; chunks: Chunk[];
+  id: string; theme: string; height: number; music: string; chunks: Chunk[];
   defs?: Record<string, EntDef>; tide?: { low: number; high: number }; beat?: number; storm?: boolean; dark?: boolean;
 }
 

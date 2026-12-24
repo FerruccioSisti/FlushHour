@@ -1,14 +1,14 @@
 // Plays levels with the real game simulation. Finds a hit-free input sequence through every checkpoint, iced capp and the goal.
 import { World, type WorldOpts } from '../src/game/world';
 import { deepClone } from '../src/game/clone';
-import { LEVELS } from '../src/levels';
+import { BY_ID } from '../src/levels';
 import { BIT } from '../src/engine/input';
 import { Pipe, Capp, Checkpoint, Goal, Marko, LagPlat, Bill, Switch } from '../src/game/ents';
 import { Arena, Paw } from '../src/game/bosses';
 import { TI, type Ent } from '../src/game/types';
 
 const { left: Lf, right: R, down: D, jump: J, run: N, attack: A } = BIT;
-export interface Route { level: number; bits: number[]; ok: boolean; reached: string[]; failed?: string; golds: number[]; time: number }
+export interface Route { level: string; bits: number[]; ok: boolean; reached: string[]; failed?: string; golds: number[]; time: number }
 type Target = { name: string; x: number; y: number; done: (w: World) => boolean };
 
 export function targets(w: World): Target[] {
@@ -58,7 +58,6 @@ function macros(w: World): number[][] {
 }
 export interface SolveOpts { maxNodes?: number; /** Give up on one target after this long. */ seconds?: number; log?: boolean; world?: WorldOpts; allowHits?: boolean }
 
-const isFight = (l: number) => l === 3 || l === 6 || l === 9 || l === 10; void isFight;
 /** Bosses and the last stand: short random rollouts, always keeping the best plan found so far. */
 export function fight(w: World, bits: number[], done: (w: World) => boolean, maxFrames = 60 * 150, log = false, tolerate = 0): World | null {
   let plan: number[][] = []; const start = w.frame; let seed = 7; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
@@ -87,9 +86,9 @@ export function fight(w: World, bits: number[], done: (w: World) => boolean, max
   return w;
 }
 
-export function solve(level: number, o: SolveOpts = {}): Route {
-  const max = o.maxNodes ?? 60000, limit = o.seconds ?? Number(process.env.SECS ?? 12); let w = World.make(LEVELS[level - 1], { headless: true, skipDialog: true, ...o.world });
-  (w as World & { timed?: boolean }).timed = level === 8 || level === 6 || level === 4;
+export function solve(level: string, o: SolveOpts = {}): Route {
+  const max = o.maxNodes ?? 60000, limit = o.seconds ?? Number(process.env.SECS ?? 12); let w = World.make(BY_ID[level], { headless: true, skipDialog: true, ...o.world });
+  (w as World & { timed?: boolean }).timed = level === 'lagspike' || level === 'catdog' || level === 'depths';
   const bits: number[] = []; const reached: string[] = []; let todo = targets(w); const golds: number[] = []; let lastG = 0;
   // visit in the order the level presents them: by path distance from the start
   const d0 = field(w, Math.floor(w.player.cx / 16), Math.floor(w.player.cy / 16));

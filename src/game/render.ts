@@ -3,6 +3,7 @@ import { drawObj, drawTile, drawChar, THEMES, frame as spriteFrame, makeCanvas }
 import { drawText, textWidth } from '../engine/font';
 import { STORY } from '../config/story';
 import { TI, type Ent } from './types';
+import { place } from '../levels/order';
 import type { World } from './world';
 import { Bill, Bubble, Capp, Lamp, Rooch, drawBubble, pxDisc, rect } from './ents';
 import { drawBackdrop } from './background';
@@ -131,7 +132,7 @@ export function drawHud(c: C, w: World, h: HudState) {
   if (p.hose) drawObj(c, 'hose_' + p.hose, 0, x + 11, 25); else { c.globalAlpha = 0.35; rect(c, DARK, x + 3, 5, 14, 14); c.globalAlpha = 1; }
   if (p.reserve) { const f = spriteFrame('hose_' + p.reserve, 0); c.drawImage(f, 0, 0, 22, 22, x + 22, 8, 11, 11); }
   x += 36; for (let i = 0; i < 3; i++) { drawObj(c, 'iced_capp', 0, x + 7 + i * 15, 23, { variant: w.capps[i] ? 'n' : 'grey', alpha: w.capps[i] ? 1 : 0.65 }); }
-  x += 50; const nm = `${w.def.index}  ${STORY.levelNames[w.def.index - 1]}`; const right = h.showTimer ? 330 : 378; drawText(c, nm, Math.min(x + 4, right - textWidth(nm) - 2), 7, { outline: DARK });
+  x += 50; const nm = `${place(w.def.id)}  ${STORY.levelNames[w.def.id]}`; const right = h.showTimer ? 330 : 378; drawText(c, nm, Math.min(x + 4, right - textWidth(nm) - 2), 7, { outline: DARK });
   if (h.showTimer) drawText(c, fmtTime(w.time), VIEW_W - 5, 7, { align: 'right', color: '#ffe08a', outline: DARK });
   let gy = 28;
   if (p.gold > 0) { const q = Math.min(1, p.gold / P.goldTime); const bl = p.gold < P.goldWarn && Math.floor(p.gold * 8) % 2; rect(c, DARK, 6, gy, 74, 7); rect(c, bl ? '#ffffff' : '#ffd84a', 7, gy + 1, 72 * q, 5); gy += 10; }
@@ -140,7 +141,7 @@ export function drawHud(c: C, w: World, h: HudState) {
   if (w.boss) { drawText(c, w.boss.name, VIEW_W / 2, 189, { align: 'center', outline: DARK }); rect(c, DARK, 91, 200, 202, 9); rect(c, '#3a3348', 93, 202, 198, 5); rect(c, w.boss.color, 93, 202, Math.max(0, 198 * w.boss.hp / w.boss.max), 5); for (let i = 1; i < w.boss.max && w.boss.max < 12; i++) rect(c, DARK, 92 + Math.round(198 * i / w.boss.max), 202, 1, 5); }
 }
 export function drawDialog(c: C, w: World, label: (s: string) => string) {
-  const d = w.dialog; if (!d) return; const l = d.lines[Math.min(d.i, d.lines.length - 1)]; dialogBox(c, l.who, l.text, d.t, label('{jump}: next   {swap}: skip'), w.def.index === 6);
+  const d = w.dialog; if (!d) return; const l = d.lines[Math.min(d.i, d.lines.length - 1)]; dialogBox(c, l.who, l.text, d.t, label('{jump}: next   {swap}: skip'), w.def.id === 'catdog');
 }
 export function dialogBox(c: C, who: string, text: string, t: number, hint: string, low = false) {
   const y = low ? 161 : 28; // Adam stands high up, so his box goes below him

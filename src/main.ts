@@ -3,6 +3,8 @@ import { DT, VIEW_H, VIEW_W } from './config/tuning';
 import { loadSprites, makeCanvas } from './engine/sprites';
 import { CardScene, CreditsScene, InternetScene, MapScene, SecretScene, TitleScene } from './scenes/front';
 import { PlayScene } from './scenes/play';
+import { BY_ID, ORDER, idAt, place } from './levels';
+import { newRun } from './engine/save';
 import { SettingsScene } from './scenes/settings';
 import { CutsceneScene, ending, intro, jacksonIntro, reunion } from './scenes/cutscenes';
 
@@ -24,9 +26,9 @@ async function boot() {
   addEventListener('beforeunload', () => { app.save.saveSettings(); });
 
   const q = new URLSearchParams(location.search);
-  if (app.debug && q.has('level')) app.go(new PlayScene(app, Math.max(1, Math.min(10, Number(q.get('level')) || 1)), 'practice', q.has('cp') ? Number(q.get('cp')) : -1));
+  if (app.debug && q.has('level')) app.go(new PlayScene(app, q.get('level')! in BY_ID ? q.get('level')! : idAt(Number(q.get('level')) || 1), 'practice', q.has('cp') ? Number(q.get('cp')) : -1));
   else app.go(new CardScene(app));
-  if (app.debug) Object.assign(window, { __fh: { app, view, PlayScene, MapScene, TitleScene, CardScene, CreditsScene, InternetScene, SecretScene, SettingsScene, CutsceneScene, scenes: { intro, ending, jacksonIntro, reunion } } });
+  if (app.debug) Object.assign(window, { __fh: { app, view, PlayScene, MapScene, TitleScene, CardScene, CreditsScene, InternetScene, SecretScene, SettingsScene, CutsceneScene, ORDER, place, newRun, scenes: { intro, ending, jacksonIntro, reunion } } });
 
   let last = performance.now(), acc = 0;
   const frame = (now: number) => {

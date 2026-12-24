@@ -1,8 +1,8 @@
 import type { LevelDef } from '../game/types';
 import { M } from './map';
 /** Stretch Goals. Signature idea: everything stretches. Floors, ropes and Marko. */
-export const level5: LevelDef = {
-  index: 5, theme: 'blacktop', height: 18, music: 'school',
+export const stretch: LevelDef = {
+  id: 'stretch', theme: 'blacktop', height: 18, music: 'school',
   defs: { N: { t: 'band', w: 4 }, R: { t: 'rope', len: 5 } },
   chunks: [
     { name: 'Hall pass', tip: 'marko', rows: M(`

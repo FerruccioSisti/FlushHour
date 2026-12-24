@@ -10,7 +10,7 @@ import { hasGlyph } from '../src/engine/font';
 import { TRACKS } from '../src/engine/music';
 
 const R = 2, L = 1, J = 8, RUN = 16, D = 4;
-const room = (rows: string[], extra: Partial<LevelDef> = {}): World => World.make({ index: 1, theme: 'gym', height: rows.length, music: 'gym', chunks: [{ name: 't', rows }], ...extra }, { headless: true, skipDialog: true });
+const room = (rows: string[], extra: Partial<LevelDef> = {}): World => World.make({ id: 'legday', theme: 'gym', height: rows.length, music: 'gym', chunks: [{ name: 't', rows }], ...extra }, { headless: true, skipDialog: true });
 const open = (h = 14, w = 40) => [...Array(h - 2).fill('.'.repeat(w)), '#'.repeat(w), '#'.repeat(w)];
 const put = (rows: string[], x: number, y: number, s: string) => { rows[y] = rows[y].slice(0, x) + s + rows[y].slice(x + s.length); return rows; };
 const go = (w: World, bits: number, n: number) => { for (let i = 0; i < n; i++) w.step(bits); };
@@ -52,13 +52,20 @@ describe('remapping', () => {
 
 const mem = (): Store & { d: Record<string, string> } => { const d: Record<string, string> = {}; return { d, getItem: k => d[k] ?? null, setItem: (k, v) => { d[k] = v; }, removeItem: k => { delete d[k]; } }; };
 describe('saves, lives and the full reset', () => {
-  it('saves and loads a run', () => { const m = mem(), s = new Save(m); s.run = newRun(); s.run.lives = 3; s.run.unlocked = 4; s.run.hose = 'jet'; s.saveRun(); const t = new Save(m); expect(t.run).toEqual(s.run); });
+  it('saves and loads a run', () => { const m = mem(), s = new Save(m); s.run = newRun(); s.run.lives = 3; s.run.unlocked = 'depths'; s.run.hose = 'jet'; s.saveRun(); const t = new Save(m); expect(t.run).toEqual(s.run); });
   it('survives blocked or broken storage', () => { const bad: Store = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); }, removeItem() { throw new Error('blocked'); } }; const s = new Save(bad); s.run = newRun(); s.saveRun(); s.saveSettings(); s.deleteRun(); expect(s.settings.master).toBe(8); const m = mem(); m.setItem('flushhour.run', '{oops'); m.setItem('flushhour.settings', '{"music":"loud","speed":80}'); const t = new Save(m); expect(t.run).toBeNull(); expect(t.settings.music).toBe(6); expect(t.settings.speed).toBe(80); });
+  it('a run saved by the first release stays in the same level, by id', () => {
+    const m = mem(); const old = { lives: 3, rolls: 41, unlocked: 6, hose: 'jet', reserve: null, capps: Array.from({ length: 10 }, (_, i) => [i < 5, false, i === 5]), bills: Array.from({ length: 10 }, (_, i) => i === 1), checkpoint: { level: 6, index: 1, time: 33.5, capps: [false, false, true] }, seenIntro: true };
+    m.setItem('flushhour.run', JSON.stringify(old)); m.setItem('flushhour.records', JSON.stringify({ furthest: 8, best: [40, null, 50, null, null, null, null, null, null, 99], cappsEver: old.capps, beaten: true, playAsViolet: true, goldToggle: false, ghosts: Array(10).fill(null) }));
+    const s = new Save(m), r = s.run!; expect(r.unlocked).toBe('catdog'); expect(r.checkpoint).toEqual({ level: 'catdog', index: 1, time: 33.5, capps: [false, false, true] }); expect([r.lives, r.rolls, r.hose]).toEqual([3, 41, 'jet']);
+    expect(r.cleared).toEqual({ legday: true, splash: true, sockhop: true, depths: true, stretch: true }); expect(r.capps.catdog).toEqual([false, false, true]); expect(r.capps.legday[0]).toBe(true); expect(r.bills.splash).toBe(true);
+    expect(s.records.furthest).toBe('lagspike'); expect(s.records.best).toEqual({ legday: 40, sockhop: 50 }); expect(s.records.beaten).toBe(true); expect(s.totalCapps).toBe(6); s.saveRun(); expect(new Save(m).run).toEqual(r);
+  });
   it('starts with 5 lives, caps at 9, and 100 rolls give one', () => { const r = newRun(); expect(r.lives).toBe(5); for (let i = 0; i < 20; i++) addLife(r); expect(r.lives).toBe(9); r.lives = 5; let ups = 0; for (let i = 0; i < 100; i++) if (addRoll(r)) ups++; expect([ups, r.lives, r.rolls]).toEqual([1, 6, 0]); });
   it('losing a life drops the equipped hose but keeps the reserve', () => { const r = newRun(); r.hose = 'jet'; r.reserve = 'hover'; expect(loseLife(r, false)).toBe('retry'); expect([r.hose, r.reserve, r.lives]).toEqual([null, 'hover', 4]); });
   it('the fifth lost life resets the run, while settings and records stay', () => {
-    const m = mem(), s = new Save(m); s.settings.music = 2; s.saveSettings(); s.records.furthest = 7; s.records.best[0] = 50; s.saveRecords(); s.run = newRun(); s.run.unlocked = 7; s.saveRun(); const out = Array.from({ length: 5 }, () => loseLife(s.run!, false)); expect(out).toEqual(['retry', 'retry', 'retry', 'retry', 'reset']); s.deleteRun();
-    const t = new Save(m); expect(t.run).toBeNull(); expect(t.settings.music).toBe(2); expect(t.records.furthest).toBe(7); expect(t.records.best[0]).toBe(50);
+    const m = mem(), s = new Save(m); s.settings.music = 2; s.saveSettings(); s.records.furthest = 'woods'; s.records.best.legday = 50; s.saveRecords(); s.run = newRun(); s.run.unlocked = 'woods'; s.saveRun(); const out = Array.from({ length: 5 }, () => loseLife(s.run!, false)); expect(out).toEqual(['retry', 'retry', 'retry', 'retry', 'reset']); s.deleteRun();
+    const t = new Save(m); expect(t.run).toBeNull(); expect(t.settings.music).toBe(2); expect(t.records.furthest).toBe('woods'); expect(t.records.best.legday).toBe(50);
   });
   it('infinite lives never runs out', () => { const r = newRun(); for (let i = 0; i < 20; i++) expect(loseLife(r, true)).toBe('retry'); expect(r.lives).toBe(5); });
 });

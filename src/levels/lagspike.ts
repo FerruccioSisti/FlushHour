@@ -1,8 +1,8 @@
 import type { LevelDef } from '../game/types';
 import { M } from './map';
 /** Lag Spike. Signature idea: platforms that freeze, then snap to where their outline is. */
-export const level8: LevelDef = {
-  index: 8, theme: 'server', height: 20, music: 'server',
+export const lagspike: LevelDef = {
+  id: 'lagspike', theme: 'server', height: 20, music: 'server',
   defs: { L: { t: 'laser', on: 1.2, off: 1.9 }, M: { t: 'laser', on: 1.2, off: 1.9, phase: 1.5 } },
   chunks: [
     { name: 'Bad connection', tip: 'lag', defs: { A: { t: 'lag', w: 3, path: [[0, 0], [5, 0]] } }, rows: M(`

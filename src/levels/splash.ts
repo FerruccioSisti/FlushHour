@@ -1,8 +1,8 @@
 import type { LevelDef } from '../game/types';
 import { M } from './map';
 /** Splash Zone. Signature idea: the tide. Low roads open and close, high roads open when the water lifts you. */
-export const level2: LevelDef = {
-  index: 2, theme: 'shore', height: 18, music: 'shore', tide: { low: 2, high: 6.5 },
+export const splash: LevelDef = {
+  id: 'splash', theme: 'shore', height: 18, music: 'shore', tide: { low: 2, high: 6.5 },
   chunks: [
     { name: 'Watch the tide', tip: 'tide', rows: M(`
       ...........................

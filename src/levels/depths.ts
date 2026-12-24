@@ -1,8 +1,8 @@
 import type { LevelDef } from '../game/types';
 import { M } from './map';
 /** Porcelain Depths. Signature idea: two layers joined by pipes, with water jets that throw you around. */
-export const level4: LevelDef = {
-  index: 4, theme: 'pipes', height: 24, music: 'pipes',
+export const depths: LevelDef = {
+  id: 'depths', theme: 'pipes', height: 24, music: 'pipes',
   chunks: [
     { name: 'Down the drain', tip: 'pipes', defs: { A: { t: 'pipe', id: 'a', to: 'b' }, C: { t: 'pipe', id: 'b' } }, rows: M(`
       .................##..........

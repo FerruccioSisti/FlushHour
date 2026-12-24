@@ -1,5 +1,6 @@
 import { defaultBindings, sanitizeBindings, type Bindings } from './input';
 import { RULES } from '../config/tuning';
+import { FIRST, LEGACY, ORDER } from '../levels/order';
 
 export interface Settings {
   bindings: Bindings; master: number; music: number; sfx: number; voice: number;
@@ -12,25 +13,47 @@ export const defaultSettings = (): Settings => ({
 });
 
 export type HoseId = 'jet' | 'blast' | 'hover';
-export interface CheckpointState { level: number; index: number; time: number; capps: boolean[] }
+/** Everything per level is keyed by level id, so levels can be added or moved without touching saves. */
+export interface CheckpointState { level: string; index: number; time: number; capps: boolean[] }
 export interface Run {
-  lives: number; rolls: number; unlocked: number; hose: HoseId | null; reserve: HoseId | null;
-  capps: boolean[][]; bills: boolean[]; checkpoint: CheckpointState | null; seenIntro: boolean;
+  v: 2; lives: number; rolls: number;
+  /** Furthest level reached. Everything before it is open. */
+  unlocked: string; cleared: Record<string, boolean>;
+  hose: HoseId | null; reserve: HoseId | null;
+  capps: Record<string, boolean[]>; bills: Record<string, boolean>;
+  /** Guaranteed $5 bills already handed out this run. */
+  gifts: Record<string, boolean>;
+  /** Bidets freed in Zein Tower, shown in the ending. */
+  freed: boolean[];
+  checkpoint: CheckpointState | null; seenIntro: boolean;
 }
+const each = <T>(f: () => T): Record<string, T> => Object.fromEntries(ORDER.map(id => [id, f()]));
 export const newRun = (): Run => ({
-  lives: RULES.startLives, rolls: 0, unlocked: 1, hose: null, reserve: null,
-  capps: Array.from({ length: 10 }, () => [false, false, false]), bills: Array(10).fill(false),
-  checkpoint: null, seenIntro: false,
+  v: 2, lives: RULES.startLives, rolls: 0, unlocked: FIRST, cleared: {}, hose: null, reserve: null,
+  capps: each(() => [false, false, false]), bills: {}, gifts: {}, freed: [], checkpoint: null, seenIntro: false,
 });
 
 export interface Records {
-  furthest: number; best: (number | null)[]; cappsEver: boolean[][]; beaten: boolean;
-  playAsViolet: boolean; goldToggle: boolean; ghosts: (number[] | null)[];
+  v: 2; furthest: string; best: Record<string, number>; cappsEver: Record<string, boolean[]>; beaten: boolean;
+  playAsViolet: boolean; goldToggle: boolean; ghosts: Record<string, number[]>;
 }
 export const newRecords = (): Records => ({
-  furthest: 1, best: Array(10).fill(null), cappsEver: Array.from({ length: 10 }, () => [false, false, false]), beaten: false,
-  playAsViolet: false, goldToggle: false, ghosts: Array(10).fill(null),
+  v: 2, furthest: FIRST, best: {}, cappsEver: each(() => [false, false, false]), beaten: false, playAsViolet: false, goldToggle: false, ghosts: {},
 });
+type Raw = Record<string, unknown>;
+const known = (id: unknown): id is string => typeof id === 'string' && (ORDER as readonly string[]).includes(id);
+/** First-release saves used level numbers. The old level 10 was replaced, so its times and cups don't carry over. */
+const legacyId = (n: unknown) => typeof n === 'number' ? LEGACY[Math.max(1, Math.min(10, n)) - 1] : undefined;
+const byId = (a: unknown, keep: (id: string) => boolean = () => true): Raw => Array.isArray(a) ? Object.fromEntries(a.map((x, i) => [LEGACY[i], x]).filter(([id, x]) => id && x !== null && keep(id as string))) : {};
+export function migrateRun(r: Raw): Raw {
+  if (r.v === 2) return r; const id = legacyId(r.unlocked) ?? FIRST, n = LEGACY.indexOf(id); const c = r.checkpoint as Raw | null | undefined; const fresh = (l: string) => l !== 'tower';
+  return { ...r, v: 2, unlocked: id, cleared: Object.fromEntries(LEGACY.slice(0, n).map(l => [l, true])), capps: byId(r.capps, fresh), bills: byId(r.bills, fresh), gifts: {}, freed: [],
+    checkpoint: c && legacyId(c.level) ? { ...c, level: legacyId(c.level), ...(c.level === 10 ? { capps: [false, false, false], time: 0 } : {}) } : null };
+}
+export function migrateRecords(r: Raw): Raw {
+  if (r.v === 2) return r; const fresh = (l: string) => l !== 'tower';
+  return { ...r, v: 2, furthest: legacyId(r.furthest) ?? FIRST, best: byId(r.best, fresh), cappsEver: byId(r.cappsEver, fresh), ghosts: byId(r.ghosts, fresh) };
+}
 
 export interface Store { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 const KEY = 'flushhour.';
@@ -50,7 +73,7 @@ export class Save {
   private merge<T extends object>(base: T, x: Record<string, unknown> | null): T {
     if (x) for (const k of Object.keys(base) as (keyof T & string)[]) {
       const d = base[k], v = x[k];
-      if (Array.isArray(d) ? Array.isArray(v) && v.length === d.length : d === null || typeof d === typeof v && v !== null) if (v !== undefined) (base as Record<string, unknown>)[k] = v;
+      if (Array.isArray(d) ? Array.isArray(v) : d === null || typeof d === typeof v && v !== null) if (v !== undefined) (base as Record<string, unknown>)[k] = v;
     }
     return base;
   }
@@ -58,16 +81,22 @@ export class Save {
     const s = this.read('settings');
     this.settings = this.merge(defaultSettings(), s);
     this.settings.bindings = sanitizeBindings(s?.bindings);
-    this.records = this.merge(newRecords(), this.read('records'));
-    const r = this.read('run');
-    this.run = r ? this.merge(newRun(), r) : null;
-    if (this.run && !(this.run.lives > 0 && this.run.unlocked >= 1 && this.run.unlocked <= 10)) this.run = null;
+    const rec = this.read('records'); this.records = this.merge(newRecords(), rec && migrateRecords(rec)); if (!known(this.records.furthest)) this.records.furthest = FIRST;
+    this.records.cappsEver = this.perLevel(this.records.cappsEver);
+    const r = this.read('run'); this.run = r ? this.merge(newRun(), migrateRun(r)) : null;
+    if (this.run) {
+      this.run.capps = this.perLevel(this.run.capps); const c = this.run.checkpoint;
+      if (c && !(known(c.level) && typeof c.index === 'number' && Array.isArray(c.capps))) this.run.checkpoint = null;
+      if (!(this.run.lives > 0 && known(this.run.unlocked))) this.run = null;
+    }
   }
+  /** One three-cup row per level, whatever the save had. */
+  private perLevel(x: Record<string, boolean[]>) { return Object.fromEntries(ORDER.map(id => [id, [0, 1, 2].map(i => !!x?.[id]?.[i])])); }
   saveSettings() { this.write('settings', this.settings); }
   saveRecords() { this.write('records', this.records); }
   saveRun() { if (this.run) this.write('run', this.run); }
   deleteRun() { this.run = null; try { this.store?.removeItem(KEY + 'run'); } catch { /* blocked */ } }
-  get totalCapps() { return this.records.cappsEver.flat().filter(Boolean).length; }
+  get totalCapps() { return Object.values(this.records.cappsEver).flat().filter(Boolean).length; }
 }
 
 export function browserStore(): Store | null { try { const s = window.localStorage; s.getItem('x'); return s; } catch { return null; } }

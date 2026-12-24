@@ -40,7 +40,7 @@ export function buildGrid(def: LevelDef): Grid {
   let x0 = 0;
   def.chunks.forEach((ch, ci) => {
     g.chunkX.push(x0); g.chunkAt.fill(ci, x0, x0 + widths[ci]);
-    if (ch.rows.length > H) throw new Error(`level ${def.index} chunk "${ch.name}" is taller than the level`);
+    if (ch.rows.length > H) throw new Error(`level ${def.id} chunk "${ch.name}" is taller than the level`);
     const off = H - ch.rows.length;
     ch.rows.forEach((row, ry) => {
       for (let rx = 0; rx < row.length; rx++) {
@@ -52,7 +52,7 @@ export function buildGrid(def: LevelDef): Grid {
         if (c in PRIZES) { g.tiles[i] = TI.PRIZE; g.prizes.push([i, PRIZES[c], c === '?' ? 5 : 1]); continue; }
         if (c === 'S') { g.start = [tx, ty]; continue; }
         const e = ENTS[c]; if (e && (c === 'c' || c === '$') && (row[rx - 1] === '%' || row[rx + 1] === '%')) g.tiles[i] = TI.FAKE; // hidden inside a fake wall
-        if (!e) throw new Error(`level ${def.index} chunk "${ch.name}": unknown symbol '${c}'`);
+        if (!e) throw new Error(`level ${def.id} chunk "${ch.name}": unknown symbol '${c}'`);
         g.spawns.push({ chunk: ci, cx0: x0, def: c === 'r' ? { ...e, tip: ch.tip } : e, tx, ty });
       }
     });

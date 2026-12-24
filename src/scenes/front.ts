@@ -11,6 +11,7 @@ import { Menu, panel, type Item } from './menu';
 import { SettingsScene } from './settings';
 import { PlayScene, type Mode } from './play';
 import { CutsceneScene, intro, jacksonIntro } from './cutscenes';
+import { COUNT, FIRST, ORDER, idAt, place } from '../levels/order';
 
 type C = CanvasRenderingContext2D;
 const DARK = '#17121f';
@@ -47,18 +48,18 @@ export class TitleScene implements Scene {
     const a = this.app, sv = a.save; const items: Item[] = [];
     if (sv.run) items.push({ label: 'Continue', ok: () => a.go(new MapScene(a, 'run', sv.run!.checkpoint?.level ?? sv.run!.unlocked)) });
     items.push({ label: 'New run', ok: () => { if (sv.run) this.confirm = new Menu([{ label: 'Start over', ok: () => this.fresh() }, { label: 'Keep my run', ok: () => { this.confirm = null; } }], 132, 120, 120, 2, 14); else this.fresh(); } });
-    if (sv.records.beaten) items.push({ label: 'Practice Mode', ok: () => a.go(new MapScene(a, 'practice', 1)) }, { label: 'Extras', ok: () => a.push(new ExtrasScene(a)) });
+    if (sv.records.beaten) items.push({ label: 'Practice Mode', ok: () => a.go(new MapScene(a, 'practice', FIRST)) }, { label: 'Extras', ok: () => a.push(new ExtrasScene(a)) });
     items.push({ label: 'Settings', ok: () => a.push(new SettingsScene(a)) }, { label: 'Christmas card', ok: () => a.go(new CardScene(a)) });
     this.menu = new Menu(items, 132, 178 - items.length * 13, 120, 7, 13);
   }
-  private fresh() { const a = this.app; a.save.run = newRun(); a.save.saveRun(); a.go(new CutsceneScene(a, intro, () => { a.save.run!.seenIntro = true; a.save.saveRun(); a.go(new MapScene(a, 'run', 1)); })); }
+  private fresh() { const a = this.app; a.save.run = newRun(); a.save.saveRun(); a.go(new CutsceneScene(a, intro, () => { a.save.run!.seenIntro = true; a.save.saveRun(); a.go(new MapScene(a, 'run', FIRST)); })); }
   update() { this.t += DT; this.snow.step(DT); if (this.confirm) { if (this.app.input.menu('back')) this.confirm = null; else this.confirm.update(this.app); return; } this.menu.update(this.app); }
   draw(c: C) {
     drawBackdrop(c, 'moon', this.t * 12, 0); for (let x = -(Math.floor(this.t * 24) % 16); x < VIEW_W; x += 16) { drawTile(c, 'ground_moon', 0, x, 190); drawTile(c, 'ground_moon', 1, x, 206); rect(c, '#eef2ff', x, 188, 16, 3); rect(c, '#ffffff', x + 3, 187, 9, 1); }
     drawChar(c, this.app.save.records.playAsViolet ? 'violet' : 'hammoudi', 'run', this.t, 70, 189, {}, 11); drawChar(c, 'rooch', 'run', this.t + 0.3, 36, 189, {}, 11); drawChar(c, 'zein', 'run', this.t, 330, 189, {}, 11);
     logo(c, 22, this.t); this.snow.draw(c);
     const m = this.menu; panel(c, m.x - 8, m.y - 7, m.w + 16, m.items.length * m.rowH + 14); m.draw(c, true);
-    drawText(c, `Furthest level: ${this.app.save.records.furthest}`, 6, 204, { color: '#c9c1ea' }); drawText(c, STORY.finalLine, 378, 204, { align: 'right', color: '#c9c1ea' });
+    drawText(c, `Furthest level: ${place(this.app.save.records.furthest)}`, 6, 204, { color: '#c9c1ea' }); drawText(c, STORY.finalLine, 378, 204, { align: 'right', color: '#c9c1ea' });
     if (this.confirm) { c.globalAlpha = 0.6; rect(c, '#0d0a14', 0, 0, VIEW_W, VIEW_H); c.globalAlpha = 1; panel(c, 72, 82, 240, 76, '#3a2d50'); drawText(c, 'Your current run will be replaced.', 192, 98, { align: 'center' }); this.confirm.draw(c, true); }
   }
 }
@@ -82,12 +83,12 @@ function paintMap(): HTMLCanvasElement {
 }
 export class MapScene implements Scene {
   sel: number; hx: number; hy: number; t = 0; face = 1; back = false;
-  constructor(private app: App, private mode: Mode, start = 1, advance = false) { this.sel = Math.max(1, Math.min(this.max, start)); const f = NODES[(advance ? Math.max(1, this.sel - 1) : this.sel) - 1]; this.hx = f[0]; this.hy = f[1]; }
-  get max() { return this.mode === 'practice' ? 10 : this.app.save.run?.unlocked ?? 1; }
+  constructor(private app: App, private mode: Mode, start: string = FIRST, advance = false) { this.sel = Math.max(1, Math.min(this.max, place(start))); const f = NODES[(advance ? Math.max(1, this.sel - 1) : this.sel) - 1]; this.hx = f[0]; this.hy = f[1]; }
+  get max() { return this.mode === 'practice' ? COUNT : place(this.app.save.run?.unlocked ?? FIRST); }
   enter() { this.app.audio.unsilence(); this.app.audio.suspend(false); this.app.audio.music('map'); }
   private play() {
-    const a = this.app, r = a.save.run, l = this.sel; a.audio.sfx('ok'); const cp = this.mode === 'run' && r?.checkpoint?.level === l ? r.checkpoint : null;
-    const start = () => a.go(new PlayScene(a, l, this.mode, cp ? cp.index : -1, cp ? cp.time : 0)); if (l === 9 && !cp) a.go(new CutsceneScene(a, jacksonIntro, start)); else start();
+    const a = this.app, r = a.save.run, l = idAt(this.sel); a.audio.sfx('ok'); const cp = this.mode === 'run' && r?.checkpoint?.level === l ? r.checkpoint : null;
+    const start = () => a.go(new PlayScene(a, l, this.mode, cp ? cp.index : -1, cp ? cp.time : 0)); if (l === 'jackson' && !cp) a.go(new CutsceneScene(a, jacksonIntro, start)); else start();
   }
   update() {
     this.t += DT; const i = this.app.input; const [tx, ty] = NODES[this.sel - 1]; const dx = tx - this.hx, dy = ty - this.hy, d = Math.hypot(dx, dy); if (d > 2) { this.hx += dx / d * 2.4; this.hy += dy / d * 2.4; if (dx) this.face = dx < 0 ? -1 : 1; } else { this.hx = tx; this.hy = ty; }
@@ -98,12 +99,12 @@ export class MapScene implements Scene {
   }
   draw(c: C) {
     mapBg ??= paintMap(); c.drawImage(mapBg, 0, 0); const sv = this.app.save, run = sv.run;
-    NODES.forEach(([x, y], k) => { const l = k + 1, open = l <= this.max, done = this.mode === 'practice' || l < (run?.unlocked ?? 1); rect(c, DARK, x - 9, y - 7, 19, 15); rect(c, !open ? '#6a6480' : done ? '#6fe07a' : '#ffd84a', x - 8, y - 6, 17, 13); rect(c, !open ? '#57516c' : done ? '#3fa85a' : '#c8942a', x - 8, y + 3, 17, 4); drawText(c, String(l), x + 1, y - 3, { align: 'center', color: open ? '#ffffff' : '#a89fc8', outline: open ? DARK : null }); });
+    NODES.forEach(([x, y], k) => { const l = k + 1, open = l <= this.max, done = this.mode === 'practice' || !!run?.cleared[idAt(l)]; rect(c, DARK, x - 9, y - 7, 19, 15); rect(c, !open ? '#6a6480' : done ? '#6fe07a' : '#ffd84a', x - 8, y - 6, 17, 13); rect(c, !open ? '#57516c' : done ? '#3fa85a' : '#c8942a', x - 8, y + 3, 17, 4); drawText(c, String(l), x + 1, y - 3, { align: 'center', color: open ? '#ffffff' : '#a89fc8', outline: open ? DARK : null }); });
     drawChar(c, sv.records.playAsViolet && sv.records.beaten ? 'violet' : 'hammoudi', this.hx === NODES[this.sel - 1][0] ? 'idle' : 'run', this.t, this.hx, this.hy - 5, { flip: this.face < 0 }, this.hx === NODES[this.sel - 1][0] ? 3 : 11);
-    rect(c, DARK, 0, 0, VIEW_W, 15); drawText(c, this.mode === 'practice' ? 'PRACTICE MODE' : 'WORLD MAP', 6, 4, { color: '#ffd84a', bold: true }); if (run && this.mode === 'run') { drawObj(c, 'extra_life', 0, 262, 15); drawText(c, 'x' + run.lives, 275, 4); drawObj(c, 'tp_roll', 0, 304, 15); drawText(c, 'x' + run.rolls, 313, 4); } drawObj(c, 'iced_capp', 0, 344, 18); drawText(c, `${sv.totalCapps}/30`, 354, 4);
-    panel(c, 0, 176, VIEW_W, 40); const l = this.sel, k = l - 1; drawText(c, `${l}  ${STORY.levelNames[k]}`, 10, 183, { bold: true, color: '#ffe08a' }); const best = sv.records.best[k]; drawText(c, best === null ? 'Best: --' : `Best: ${fmtTime(best)}`, 10, 197, { color: '#c9c1ea' });
-    const capps = this.mode === 'run' ? run?.capps[k] : sv.records.cappsEver[k]; for (let i = 0; i < 3; i++) drawObj(c, 'iced_capp', 0, 150 + i * 16, 209, { variant: capps?.[i] ? 'n' : 'grey', alpha: capps?.[i] ? 1 : 0.6 }); if (this.mode === 'run' && run?.checkpoint?.level === l) drawText(c, 'From checkpoint', 205, 197, { color: '#6fe07a' });
-    else if (this.mode === 'run' && l < (run?.unlocked ?? 1)) drawText(c, 'Cleared (replay)', 205, 197, { color: '#6fe07a' }); drawText(c, 'Enter: play   Esc: title', 376, 184, { align: 'right' });
+    rect(c, DARK, 0, 0, VIEW_W, 15); drawText(c, this.mode === 'practice' ? 'PRACTICE MODE' : 'WORLD MAP', 6, 4, { color: '#ffd84a', bold: true }); if (run && this.mode === 'run') { drawObj(c, 'extra_life', 0, 262, 15); drawText(c, 'x' + run.lives, 275, 4); drawObj(c, 'tp_roll', 0, 304, 15); drawText(c, 'x' + run.rolls, 313, 4); } drawObj(c, 'iced_capp', 0, 344, 18); drawText(c, `${sv.totalCapps}/${COUNT * 3}`, 354, 4);
+    panel(c, 0, 176, VIEW_W, 40); const l = this.sel, k = idAt(l); drawText(c, `${l}  ${STORY.levelNames[k]}`, 10, 183, { bold: true, color: '#ffe08a' }); const best = sv.records.best[k]; drawText(c, best === undefined ? 'Best: --' : `Best: ${fmtTime(best)}`, 10, 197, { color: '#c9c1ea' });
+    const capps = this.mode === 'run' ? run?.capps[k] : sv.records.cappsEver[k]; for (let i = 0; i < 3; i++) drawObj(c, 'iced_capp', 0, 150 + i * 16, 209, { variant: capps?.[i] ? 'n' : 'grey', alpha: capps?.[i] ? 1 : 0.6 }); if (this.mode === 'run' && run?.checkpoint?.level === k) drawText(c, 'From checkpoint', 205, 197, { color: '#6fe07a' });
+    else if (this.mode === 'run' && run?.cleared[k]) drawText(c, 'Cleared (replay)', 205, 197, { color: '#6fe07a' }); drawText(c, 'Enter: play   Esc: title', 376, 184, { align: 'right' });
   }
 }
 
@@ -135,9 +136,9 @@ export class CreditsScene implements Scene {
 export class ExtrasScene implements Scene {
   overlay = true; menu: Menu;
   constructor(private app: App) {
-    const r = app.save.records, all = app.save.totalCapps >= 30; const sv = () => app.save.saveRecords();
+    const r = app.save.records, all = app.save.totalCapps >= COUNT * 3; const sv = () => app.save.saveRecords();
     this.menu = new Menu([{ label: 'Play as Violet', value: () => r.playAsViolet ? 'ON' : 'OFF', side: () => { r.playAsViolet = !r.playAsViolet; sv(); }, hint: 'Unlocked by beating the game' },
-      { label: 'Permanent Golden Hose', value: () => !all ? 'LOCKED' : r.goldToggle ? 'ON' : 'OFF', side: () => { if (all) { r.goldToggle = !r.goldToggle; sv(); } }, off: !all }, { label: all ? 'Secret screen' : `Secret screen (${app.save.totalCapps}/30 iced capps)`, off: !all, ok: () => app.go(new SecretScene(app)) },
+      { label: 'Permanent Golden Hose', value: () => !all ? 'LOCKED' : r.goldToggle ? 'ON' : 'OFF', side: () => { if (all) { r.goldToggle = !r.goldToggle; sv(); } }, off: !all }, { label: all ? 'Secret screen' : `Secret screen (${app.save.totalCapps}/${COUNT * 3} iced capps)`, off: !all, ok: () => app.go(new SecretScene(app)) },
       { label: 'Credits', ok: () => app.go(new CreditsScene(app)) }, { label: 'Back', ok: () => app.pop() }], 82, 74, 220, 6, 15);
   }
   update() { if (this.app.input.menu('back')) { this.app.audio.sfx('back'); this.app.pop(); return; } this.menu.update(this.app); }
@@ -149,4 +150,4 @@ export class SecretScene implements Scene {
   update() { this.t += DT; this.snow.step(DT); if (this.t > 1 && this.app.input.anyKey) this.app.go(new TitleScene(this.app)); }
   draw(c: C) { drawBackdrop(c, 'shore', 60, 0); this.snow.draw(c); for (let i = 0; i < 30; i++) drawObj(c, 'iced_capp', 0, 20 + (i % 15) * 24.6, 34 + Math.floor(i / 15) * 24 + Math.round(Math.sin(this.t * 4 + i) * 2)); panel(c, 52, 68, 280, 78); drawText(c, STORY.secretTitle, 192, 76, { align: 'center', bold: true, color: '#ffd84a' }); wrapText(STORY.secret, 256).forEach((l, i) => drawText(c, l, 192, 91 + i * 11, { align: 'center' })); for (let x = 0; x < VIEW_W; x += 16) { drawTile(c, 'ground_shore', 0, x, 200); } ['hammoudi', 'violet', 'rooch', 'youssef', 'moe', 'marko', 'julian', 'adam', 'zein'].forEach((id, i) => drawChar(c, id, 'cheer', this.t + i * 0.1, 40 + i * 38, 200, {}, 5)); }
 }
-void THEMES; void pxLine;
+void THEMES; void pxLine; void ORDER;

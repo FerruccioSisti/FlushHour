@@ -10,9 +10,12 @@ export const STORY = {
 
   names: {
     hammoudi: 'HAMMOUDI', violet: 'VIOLET', zein: 'DARK LORD ZEIN', rooch: 'ROOCH', moe: 'MOE', marko: 'MARKO', youssef: 'YOUSSEF',
-    julian: 'JULIAN "LARPER" MACOCIE', adam: 'ADAM "CATDOG" YOUSSEF', shade: '???',
+    julian: 'JULIAN "LARPER" MACIOCE', adam: 'ADAM "CATDOG" YOUSSEF', shade: '???',
   } as Record<string, string>,
-  levelNames: ['LEG DAY', 'SPLASH ZONE', 'SOCK HOP', 'PORCELAIN DEPTHS', 'STRETCH GOALS', 'CATDOG PARK', 'HOWLING WOODS', 'LAG SPIKE', 'JACKSON PARK', 'HEADSET HQ'],
+  levelNames: {
+    legday: 'LEG DAY', splash: 'SPLASH ZONE', sockhop: 'SOCK HOP', depths: 'PORCELAIN DEPTHS', stretch: 'STRETCH GOALS', nightshift: 'NIGHT SHIFT', catdog: 'CATDOG PARK', fender: 'FENDER BENDER',
+    lunch: 'LUNCH RUSH', woods: 'HOWLING WOODS', mainevent: 'MAIN EVENT', lagspike: 'LAG SPIKE', jackson: 'JACKSON PARK', groupchat: 'THE GROUP CHAT', tower: 'ZEIN TOWER',
+  } as Record<string, string>,
   hoseNames: { heart: 'CHROME HOSE', jet: 'JET HOSE', blast: 'BLASTER HOSE', hover: 'HOVER HOSE', gold: 'GOLDEN HOSE' } as Record<string, string>,
 
   compliments: ['You are thoughtful!', 'Great posture!', 'You listen so well!', 'Your laugh is contagious!', 'A joy to have in class!', 'You text back fast!', 'Excellent parking!', 'You make people feel welcome!', 'Solid handshake!', 'You always share fries!'],
@@ -51,7 +54,7 @@ export const STORY = {
   } as Record<string, string>,
 
   julianIntro: [
-    { who: 'julian', text: 'HALT! Thou standest before Julian of House Macocie, Knight of the Waxed Floor!' },
+    { who: 'julian', text: 'HALT! Thou standest before Julian of House Macioce, Knight of the Waxed Floor!' },
     { who: 'julian', text: 'I have trained in these socks for ELEVEN DAYS. My sword? In the car. My honor? RIGHT HERE.' },
     { who: 'hammoudi', text: 'Okay.' },
   ],
