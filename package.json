@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "solve": "vite-node scripts/solve.ts",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "deploy": "node scripts/deploy.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

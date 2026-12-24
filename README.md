@@ -4,8 +4,10 @@ A Christmas platformer for the $5 Club. 15 levels, 5 bosses, a closing shift, a 
 
 ## Play it
 
-Double-click `release/FlushHour.html`. That one file is the whole game: it works offline and needs no install.
-**It is also the only file to send to friends.** They should download it first, then open it in a desktop browser with a keyboard.
+**Online: https://ferrucciosisti.github.io/FlushHour/** in a desktop browser with a keyboard.
+
+**Offline:** download `release/FlushHour.html` and double-click it. That one file is the whole game and needs no install.
+The online and offline versions keep separate saves.
 
 | Action | Keys |
 | --- | --- |
@@ -26,6 +28,7 @@ Needs Node 22.
     npm install
     npm run dev            start a local version
     npm run build          rebuild release/FlushHour.html
+    npm run deploy         put the built release file online (pushes the gh-pages branch)
     npm test               rules, physics and level checks
     npm run test:browser   plays the release file in Microsoft Edge (run the build first)
 
