@@ -96,6 +96,8 @@ export class Save {
   saveRecords() { this.write('records', this.records); }
   saveRun() { if (this.run) this.write('run', this.run); }
   deleteRun() { this.run = null; try { this.store?.removeItem(KEY + 'run'); } catch { /* blocked */ } }
+  /** Preview for ?allcapps: the game as if beaten with every iced capp. Nothing from here on is written, so the real save stays as it was. */
+  previewAll() { this.store = null; Object.assign(this.records, { beaten: true, furthest: ORDER[ORDER.length - 1], cappsEver: Object.fromEntries(ORDER.map(id => [id, [true, true, true]])) }); }
   get totalCapps() { return Object.values(this.records.cappsEver).flat().filter(Boolean).length; }
 }
 

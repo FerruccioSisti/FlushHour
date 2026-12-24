@@ -30,6 +30,7 @@ Needs Node 22.
     npm run test:browser   plays the release file in Microsoft Edge (run the build first)
 
 Add `?debug=1` to the address for debug tools: digits jump to levels 1 to 10, Shift + digit to 11 and up, N next checkpoint, G god mode, H hitboxes.
+Open `Preview all iced capps.html` (or add `?allcapps=1` to the address) to see the game as if it were beaten with all 45 iced capps. Nothing is saved while previewing, so real progress is untouched.
 Feel numbers are in `src/config/tuning.ts`, all names and dialogue in `src/config/story.ts`, levels in `src/levels/`, their order in `src/levels/order.ts`.
 
 ## Songs

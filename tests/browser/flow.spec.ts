@@ -77,3 +77,17 @@ test('every song loops twice with no gap or click at the loop point', async ({ g
 test('Marko asks his question with both of them on screen', async ({ game }) => {
   await game.evaluate(() => { const f = (window as any).__fh; f.app.go(new f.PlayScene(f.app, 'stretch', 'practice', 1)); f.app.input.script = 2; for (let i = 0; i < 600 && !f.app.top.world.cut; i++) f.app.step(); f.app.input.script = null; for (let i = 0; i < 40; i++) f.app.step(); }); await snap(game, 'mom-1'); expect(await game.evaluate(() => (window as any).__fh.app.top.world.cut.lines[0].text)).toBe('Does your mom know?'); expect(await game.evaluate(() => { const w = (window as any).__fh.app.top.world, m = w.cut.lines[0].at; return m.x > w.cam.x && m.x + m.w < w.cam.x + 384 && w.player.x > w.cam.x; })).toBe(true); await step(game, 70); await snap(game, 'mom-2');
 });
+
+test('the all-capps preview unlocks the extras and leaves the real save alone', async ({ game }) => {
+  const store = () => game.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
+  await game.evaluate(() => { const s = (window as any).__fh.app.save; s.records.cappsEver.legday = [true, false, false]; s.saveRecords(); s.run = (window as any).__fh.newRun(); s.run.lives = 3; s.saveRun(); s.saveSettings(); });
+  const before = await store();
+  await game.goto(new URL('../../Preview all iced capps.html', import.meta.url).href); await game.waitForURL(/release\/FlushHour\.html\?allcapps=1$/);
+  await game.goto(FILE + '?allcapps=1&debug=1'); await game.waitForFunction(() => (window as any).__fh); await leaveCard(game);
+  const r = await game.evaluate(() => {
+    const f = (window as any).__fh, app = f.app, title = app.top; const pick = (label: string) => { const m = app.top.menu, it = m.items.find((x: any) => x.label === label); if (!it || it.off) throw new Error('not available: ' + label); return it; };
+    pick('Extras').ok(); pick('Permanent Golden Hose').side(); const extras = app.top; const s = new f.PlayScene(app, 'legday', 'practice'); app.go(s); for (let i = 0; i < 900; i++) app.step(); const gold = s.world.player.gold > 0;
+    app.go(title); pick('Extras').ok(); pick('Secret screen').ok(); void extras; app.save.saveSettings(); app.save.saveRun(); app.save.deleteRun(); return { gold, secret: app.top instanceof f.SecretScene, total: app.save.totalCapps };
+  });
+  expect(r).toEqual({ gold: true, secret: true, total: 45 }); await snap(game, 'secret-preview'); expect(await store()).toBe(before);
+});
