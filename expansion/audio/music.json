@@ -1,5 +1,5 @@
 {
- "about": "8-bit versions of the $5 Club song. Decode with Web Audio, set source.loop=true and use loopStart/loopEnd (seconds) for a gapless loop.",
+ "about": "8-bit versions of the $5 Club's songs. Decode with Web Audio, set source.loop=true and use loopStart/loopEnd (seconds) for a gapless loop.",
  "tracks": {
   "club_theme": {
    "file": "club_theme.mp3",
@@ -12,6 +12,36 @@
    "bpm": 132,
    "loopStart": 0.5,
    "loopEnd": 44.1364
+  },
+  "adam_theme": {
+   "file": "adam_theme.mp3",
+   "bpm": 72.0,
+   "loopStart": 0.5,
+   "loopEnd": 53.8333
+  },
+  "moe_theme": {
+   "file": "moe_theme.mp3",
+   "bpm": 97.5,
+   "loopStart": 0.5,
+   "loopEnd": 59.5769
+  },
+  "marko_theme": {
+   "file": "marko_theme.mp3",
+   "bpm": 92.0,
+   "loopStart": 0.5,
+   "loopEnd": 52.6739
+  },
+  "jackson_theme": {
+   "file": "jackson_theme.mp3",
+   "bpm": 90.5,
+   "loopStart": 0.5,
+   "loopEnd": 74.7541
+  },
+  "zein_theme": {
+   "file": "zein_theme.mp3",
+   "bpm": 90.0,
+   "loopStart": 0.5,
+   "loopEnd": 53.8333
   }
  }
 }
